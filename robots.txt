@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://gracaeficaz.com.br/sitemap.xml

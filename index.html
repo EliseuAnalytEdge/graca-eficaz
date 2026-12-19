@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Graça Eficaz | Bíblia, teologia e vida cristã</title>
+  <meta name="description" content="Graça Eficaz — estudos bíblicos, exposições e reflexões de Eliseu Batista.">
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="https://gracaeficaz.com.br/">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="pt_BR">
+  <meta property="og:site_name" content="Graça Eficaz">
+  <meta property="og:title" content="Graça Eficaz | Bíblia, teologia e vida cristã">
+  <meta property="og:description" content="Graça Eficaz — estudos bíblicos, exposições e reflexões de Eliseu Batista.">
+  <meta property="og:url" content="https://gracaeficaz.com.br/">
+  <meta property="og:image" content="https://gracaeficaz.com.br/assets/img/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Graça Eficaz | Bíblia, teologia e vida cristã">
+  <meta name="twitter:description" content="Graça Eficaz — estudos bíblicos, exposições e reflexões de Eliseu Batista.">
+  <meta name="twitter:image" content="https://gracaeficaz.com.br/assets/img/og-image.png">
+  <link rel="icon" href="assets/img/favicon.png" type="image/png">
+  <link rel="stylesheet" href="assets/css/style.css">
+  <script src="assets/js/app.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#conteudo">Pular para o conteúdo</a>
+  <header class="site-header">
+    <nav class="wrap nav" aria-label="Navegação principal">
+      <a class="brand" href="index.html" aria-label="Graça Eficaz — início"><img src="assets/img/logo.png" alt="Graça Eficaz" width="68" height="68"></a>
+      <a href="index.html#publicacoes">Publicações</a>
+      <a href="index.html#sobre">Sobre</a>
+      <a href="index.html#contato">Contato</a>
+      <a href="https://www.instagram.com/teologiaeficaz/">Instagram</a>
+      <button type="button" id="theme" aria-pressed="false" hidden>Tema escuro</button>
+    </nav>
+  </header>
+  <main id="conteudo" tabindex="-1">
+    <section class="hero">
+      <div class="wrap">
+        <p class="eyebrow">Bíblia, teologia e vida cristã</p>
+        <h1>Conhecer as Escrituras.<br>Viver a Palavra.</h1>
+        <p>Um espaço dedicado ao estudo das Escrituras e à reflexão sobre a fé e a vida cristã, para a edificação da Igreja e a glória de Deus.</p>
+        <a class="btn" href="#publicacoes">Explorar publicações →</a>
+      </div>
+    </section>
+    <div class="verse">“A tua palavra é lâmpada para os meus pés e luz para o meu caminho.” — Salmos 119:105</div>
+    <section class="wrap section" id="publicacoes" tabindex="-1">
+      <h2>Publicações</h2>
+      <p class="muted">Encontre textos por tema, título ou referência bíblica.</p>
+      <!-- Os botões de categoria são filtros reais da lista. -->
+      <div class="categories" hidden>
+        <button type="button" data-filter="Estudos Bíblicos" aria-pressed="false">Estudos Bíblicos</button>
+        <button type="button" data-filter="Exposições Bíblicas" aria-pressed="false">Exposições Bíblicas</button>
+        <button type="button" data-filter="Dinheiro à Luz das Escrituras" aria-pressed="false">Dinheiro à Luz das Escrituras</button>
+      </div>
+      <div class="tools" hidden>
+        <label>Pesquisar<input id="search" type="search" placeholder="Título, tema ou referência"></label>
+        <label>Categoria<select id="filter"><option value="">Todas as categorias</option><option>Estudos Bíblicos</option><option>Exposições Bíblicas</option><option>Dinheiro à Luz das Escrituras</option></select></label>
+        <label>Ordenar<select id="sort"><option value="recent">Mais recentes</option><option value="old">Mais antigos</option><option value="az">Título A–Z</option></select></label>
+      </div>
+      <p id="count" role="status"></p>
+      <div class="articles" id="articles">
+        <!-- Copie um card inteiro para adicionar uma publicação. -->
+        <article class="article" data-category="Exposições Bíblicas | Dinheiro à Luz das Escrituras" data-date="">
+          <span class="eyebrow">Exposições Bíblicas | Dinheiro à Luz das Escrituras</span>
+          <h3><a href="textos/a-contribuicao-na-igreja-local.html">A Contribuição na Igreja Local</a></h3>
+          <p class="reference">1 Coríntios 16.1–4</p>
+          <p>Uma exposição de 1 Coríntios 16.1–4 sobre a contribuição cristã, a generosidade, o cuidado dos santos, o planejamento e a responsabilidade na igreja local.</p>
+          <p class="meta">11 min de leitura</p>
+          <a class="read-link" href="textos/a-contribuicao-na-igreja-local.html">Ler artigo →</a>
+        </article>
+</div>
+      <p id="empty" hidden>Nenhum texto encontrado.</p>
+    </section>
+    <section class="about section" id="sobre" tabindex="-1">
+      <div class="wrap aboutgrid">
+        <div class="portrait"><img id="author-photo" src="assets/img/autor.png" alt="Eliseu Batista — imagem do autor" width="140" height="140"><strong>Eliseu Batista</strong><small>Autor do Graça Eficaz</small></div>
+        <div><p class="eyebrow">Sobre o autor</p><h2>Prazer, sou Eliseu.</h2>
+        <p>Sou teólogo formado pela Faculdade Teológica Sul Americana (FTSA), economista pela Universidade Federal da Paraíba (UFPB) e tenho MBA em Finanças Corporativas e Controladoria pela USP/ESALQ. Atuo profissionalmente no mercado financeiro desde 2020.</p>
+        <p>Sou natural de Campina Grande e moro em João Pessoa, na Paraíba — o melhor lugar do Brasil, na minha opinião.</p>
+        <p>Criei o Graça Eficaz para compartilhar mensagens, estudos e exposições das Escrituras, além de reflexões sobre temas da vida cristã, inclusive nossa relação com o dinheiro. Meu desejo é que este espaço alcance o maior número possível de pessoas e que Deus conduza até aqui aqueles que precisam ler estas palavras, para que sejam edificados por meio delas.</p>
+        <p>Que toda a glória seja dada a Deus.</p>
+        <a href="#contato">Entrar em contato</a> · <a href="https://www.instagram.com/teologiaeficaz/">Seguir no Instagram</a>
+        </div>
+      </div>
+    </section>
+    <section class="wrap section" id="contato" tabindex="-1">
+      <h2>Contato</h2>
+      <p>Para dúvidas, sugestões e contribuições, escreva por e-mail.</p>
+      <a href="mailto:eliseubatista.analytedge@gmail.com">eliseubatista.analytedge@gmail.com</a>
+    </section>
+  </main>
+  <footer class="site-footer">
+    <div class="wrap">
+      <p>Graça Eficaz · Bíblia, teologia e vida cristã</p>
+      <p>© Eliseu Batista da Silva. Compartilhamento integral e sem fins comerciais permitido, preservadas a autoria e a fonte. Republicação, comercialização ou distribuição de versões modificadas exigem autorização, ressalvadas as hipóteses legais.</p>
+      <a href="index.html">Início</a> · <a href="mailto:eliseubatista.analytedge@gmail.com">eliseubatista.analytedge@gmail.com</a>
+    </div>
+  </footer>
+</body>
+</html>
