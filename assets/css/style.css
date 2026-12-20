@@ -110,18 +110,15 @@ h3 { font-size: 24px; }
   .wrap { padding-inline: 28px; }
   .articles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .categories, .tools { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  .aboutgrid { grid-template-columns: 240px minmax(0, 1fr); gap: 48px; }
-}
+  .aboutgrid { grid-template-columns: 240px minmax(0, 1fr); gap: 48px; }}
 @media (min-width: 900px) {
   .articles { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .hero .wrap { padding-block: 78px; }
   .section { padding-block: 64px; }
   .site-header { position: sticky; top: 0; z-index: 5; }
-  html { scroll-padding-top: 105px; }
-}
+  html { scroll-padding-top: 105px; }}
 @media (prefers-reduced-motion: reduce) {
-  html { scroll-behavior: auto; }
-}
+  html { scroll-behavior: auto; }}
 @media print {
   @page { margin: 20mm; }
   body, .reader, .reading blockquote { background: white !important; color: black !important; }
@@ -131,8 +128,7 @@ h3 { font-size: 24px; }
   .reader h1 { font-size: 24pt; }
   .reading { font-size: 12pt; }
   h2, h3 { break-after: avoid; }
-  p { orphans: 3; widows: 3; }
-}
+  p { orphans: 3; widows: 3; }}
 
 /* Foto do autor: substitua assets/img/autor.png. */
 #author-photo { object-fit: cover; aspect-ratio: 1; }
@@ -142,3 +138,50 @@ h3 { font-size: 24px; }
 @media print { .footnotes { font-size: 10pt; } }
 
 .article { position:relative; } .article:hover { border-color:var(--blue); } .article h3 a::after { content:""; position:absolute; inset:0; } .printlogo { display:none; } .reading sup { font-size:.65em; color:var(--blue); font-weight:700; } .sermon-note { font-style:italic; font-size:.9em; color:var(--muted); } .related { margin-top:2rem; border-top:1px solid var(--line); padding-top:1rem; } @media(min-width:650px){.tools{grid-template-columns:repeat(4,minmax(0,1fr));}} @media(max-width:649px){.nav{gap:4px 12px}.brand{width:100%;margin:0}.brand img{width:48px;height:48px}.reading{font-size:18px}} @media print{.printlogo{display:block}.related{display:none}}
+
+/* Aprimoramento da seção Sobre o autor */
+.aboutgrid {
+    align-items: center;
+}
+
+.portrait {
+    background: transparent;
+    border: none;
+    padding: 0;
+    width: 100%;
+    max-width: 280px;
+    margin-inline: auto;
+    text-align: center;
+}
+
+#author-photo {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 1;
+    object-fit: cover;
+    border-radius: 8px;
+    margin: 0 auto 16px;
+}
+
+.portrait strong {
+    font-size: 1.15rem;
+    margin-bottom: 4px;
+}
+
+.portrait small {
+    color: var(--muted);
+    font-size: 0.9rem;
+}
+
+@media (min-width: 650px) {
+    .aboutgrid {
+        grid-template-columns: 280px minmax(0, 1fr);
+        gap: 48px;
+    }}
+
+@media (max-width: 649px) {
+    .portrait {
+        max-width: 220px;
+        margin-bottom: 16px;
+    }}
