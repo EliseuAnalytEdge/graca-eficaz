@@ -1,0 +1,1 @@
+Para publicar, envie dois arquivos com o mesmo nome base: exemplo.docx e exemplo.json. O Word deve conter o título e o texto final, sem cabeçalhos administrativos. Use estilos reais para citações e notas. O JSON contém os metadados. Não envie rascunhos privados: o repositório é público.

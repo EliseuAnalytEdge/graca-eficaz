@@ -49,7 +49,7 @@ button, input, select, .btn {
   padding: 9px 14px;
 }
 button { cursor: pointer; }
-a { min-height: 44px; display: inline-flex; align-items: center; }
+.nav a, .btn, .backlink, .site-footer a { min-height: 44px; display: inline-flex; align-items: center; }
 :focus-visible { outline: 3px solid var(--blue); outline-offset: 4px; }
 .skip { position: absolute; top: 0; left: 1rem; transform: translateY(-150%); background: var(--paper); padding: 12px; z-index: 10; }
 .skip:focus { transform: none; }
@@ -140,3 +140,5 @@ h3 { font-size: 24px; }
 .footnotes h2 { font-size: 1.35rem; }
 .footnotes li { margin-bottom: .75rem; overflow-wrap: anywhere; }
 @media print { .footnotes { font-size: 10pt; } }
+
+.article { position:relative; } .article:hover { border-color:var(--blue); } .article h3 a::after { content:""; position:absolute; inset:0; } .printlogo { display:none; } .reading sup { font-size:.65em; color:var(--blue); font-weight:700; } .sermon-note { font-style:italic; font-size:.9em; color:var(--muted); } .related { margin-top:2rem; border-top:1px solid var(--line); padding-top:1rem; } @media(min-width:650px){.tools{grid-template-columns:repeat(4,minmax(0,1fr));}} @media(max-width:649px){.nav{gap:4px 12px}.brand{width:100%;margin:0}.brand img{width:48px;height:48px}.reading{font-size:18px}} @media print{.printlogo{display:block}.related{display:none}}

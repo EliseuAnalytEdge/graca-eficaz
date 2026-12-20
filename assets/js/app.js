@@ -35,6 +35,7 @@ if (list) {
   const cards = Array.from(list.querySelectorAll('.article'));
   const search = document.getElementById('search');
   const filter = document.getElementById('filter');
+  const book = document.getElementById("book");
   const sort = document.getElementById('sort');
   const buttons = Array.from(document.querySelectorAll('[data-filter]'));
   function dateOf(card) {
@@ -53,7 +54,7 @@ if (list) {
     });
     let count = 0;
     for (const card of ordered) {
-      const visible = (!category || card.dataset.category.split("|").map(value => value.trim()).includes(category)) && normalize(card.textContent).includes(query);
+      const visible = (!book.value || card.dataset.book === book.value) && (!category || card.dataset.category.split("|").map(value => value.trim()).includes(category)) && normalize(card.textContent).includes(query);
       card.hidden = !visible;
       if (visible) count += 1;
       list.append(card);
@@ -71,7 +72,8 @@ if (list) {
   search.addEventListener('input', render);
   filter.addEventListener('change', render);
   sort.addEventListener('change', render);
-  document.querySelector('.categories').hidden = false;
+  book.addEventListener('change', render);
+  
   document.querySelector('.tools').hidden = false;
   render();
 }
