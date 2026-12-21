@@ -1,39 +1,72 @@
 name: Publicar textos
+
 on:
   push:
     branches: [main]
   workflow_dispatch:
+
 permissions:
   contents: write
   pages: write
   id-token: write
+
 concurrency:
   group: publicar-textos
   cancel-in-progress: false
+
 jobs:
   publicar:
     runs-on: ubuntu-latest
+
     steps:
       - uses: actions/checkout@v4
+
       - run: sudo apt-get update && sudo apt-get install -y pandoc python3-bs4
+
       - run: /usr/bin/python3 scripts/publicar.py
-      - run: |
+
+      - name: Atualizar arquivos gerados
+        run: |
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+
           git add index.html sitemap.xml textos
-          if ! git diff --cached --quiet; then git commit -m 'Atualizar publicações'; git push; fi
-      - run: |
+
+          for pasta in categorias livros paginas publicacoes acervo; do
+            if [ -d "$pasta" ]; then
+              git add "$pasta"
+            fi
+          done
+
+          if ! git diff --cached --quiet; then
+            git commit -m 'Atualizar publicações'
+            git push
+          fi
+
+      - name: Preparar site
+        run: |
           mkdir -p _site
+
           cp -r index.html 404.html CNAME robots.txt sitemap.xml assets textos _site/
+
+          for pasta in categorias livros paginas publicacoes acervo; do
+            if [ -d "$pasta" ]; then
+              cp -r "$pasta" _site/
+            fi
+          done
+
       - uses: actions/upload-pages-artifact@v3
         with:
           path: _site
+
   deploy:
     needs: publicar
     runs-on: ubuntu-latest
+
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
+
     steps:
       - uses: actions/deploy-pages@v4
         id: deployment
