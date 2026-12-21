@@ -47,7 +47,8 @@ paths=[]
 # Static archive pages with crawlable links; home retains full catalog for filtering.
 nav=h.select_one('#archive-links')
 if nav: nav.decompose()
-nav=B('<section id="archive-links" aria-labelledby="archive-title"><h2 id="archive-title">Explore o acervo</h2><div class="archive-grid"><div><h3>Livros bíblicos</h3><ul id="archive-books"></ul></div><div><h3>Categorias</h3><ul id="archive-categories"></ul></div></div></section>','html.parser').section; listing.insert_after(nav)
+nav=B('<section id="archive-links" aria-labelledby="archive-title"><h2 id="archive-title">Explore o acervo</h2><p class="muted">Encontre estudos e reflexões sobre as Escrituras.</p><h3>Categorias</h3><div class="catalog-grid" id="archive-categories"></div><h3>Livros bíblicos</h3><div id="archive-books"></div></section>','html.parser').section; listing.insert_after(nav)
+
 def archive(path,title,items):
  paths.append(path); dest=root/path; dest.parent.mkdir(exist_ok=True)
  page=B(str(h),'html.parser'); page.title.string=title+' | Graça Eficaz'; url=base+'/'+path
@@ -65,10 +66,37 @@ def archive(path,title,items):
    if v.startswith(('assets/','textos/','index.html')): t[attr]='/'+v
    elif v=='#contato':t[attr]='/index.html#contato'
  dest.write_text(str(page),encoding='utf-8')
-for folder,groups in [('livros',{b:[c for c in cards if c['data-book']==b] for b in sorted({c['data-book'] for c in cards})}),('categorias',{cat:[c for c in cards if cat in cats_of(c)] for cat in categories})]:
- for name,items in groups.items():
-  if not items:continue
-  path=folder+'/'+slugify(name)+'.html'; archive(path,name,items); a=h.new_tag('a',href=path); a.string=name; li=h.new_tag('li'); li.append(a); nav.select_one('#archive-books' if folder=='livros' else '#archive-categories').append(li)
+# Canonical order of the 66 books; only existing archives receive links.
+ot='Gênesis|Êxodo|Levítico|Números|Deuteronômio|Josué|Juízes|Rute|1 Samuel|2 Samuel|1 Reis|2 Reis|1 Crônicas|2 Crônicas|Esdras|Neemias|Ester|Jó|Salmos|Provérbios|Eclesiastes|Cânticos|Isaías|Jeremias|Lamentações|Ezequiel|Daniel|Oseias|Joel|Amós|Obadias|Jonas|Miqueias|Naum|Habacuque|Sofonias|Ageu|Zacarias|Malaquias'.split('|')
+nt='Mateus|Marcos|Lucas|João|Atos|Romanos|1 Coríntios|2 Coríntios|Gálatas|Efésios|Filipenses|Colossenses|1 Tessalonicenses|2 Tessalonicenses|1 Timóteo|2 Timóteo|Tito|Filemom|Hebreus|Tiago|1 Pedro|2 Pedro|1 João|2 João|3 João|Judas|Apocalipse'.split('|')
+assert len(ot)==39 and len(nt)==27
+book_groups={b:[c for c in cards if c['data-book']==b] for b in sorted({c['data-book'] for c in cards})}
+book_paths={}
+for name,items in book_groups.items():
+ path='livros/'+slugify(name)+'.html'; archive(path,name,items); book_paths[name]=path
+
+def tile(name,count,path=None,symbol='▤',description=None):
+ tag='a' if path else 'div'; href=f' href="/{escape(path)}"' if path else ''; cls='catalog-tile' if path else 'catalog-tile catalog-empty'; detail=description or (f'{count} publicação' if count==1 else f'{count} publicações' if count else 'Sem publicações')
+ return B(f'<{tag} class="{cls}"{href}><span class="catalog-icon" aria-hidden="true">{symbol}</span><span><strong>{escape(name)}</strong><small>{escape(detail)}</small></span>'+('<span class="catalog-arrow" aria-hidden="true">›</span>' if path else '')+f'</{tag}>','html.parser')
+for cat,symbol in zip(categories,['▤','◇','♡','◈']):
+ items=[c for c in cards if cat in cats_of(c)]; path='categorias/'+slugify(cat)+'.html' if items else None
+ if path: archive(path,cat,items)
+ nav.select_one('#archive-categories').append(tile(cat,len(items),path,symbol))
+nav.select_one('#archive-books').append(tile('Explore a Bíblia',len(book_groups),'livros/index.html','▤','Publicações organizadas por livro bíblico'))
+archive('livros/index.html','Livros da Bíblia',[])
+dest=root/'livros/index.html'; page=B(dest.read_text(),'html.parser'); section=page.select_one('main section'); section.select_one('.articles').decompose(); section.append(B('<p class="muted">Publicações organizadas na ordem bíblica. Selecione um livro disponível.</p>','html.parser'))
+used=set()
+for label,names in [('Antigo Testamento',ot),('Novo Testamento',nt)]:
+ heading=page.new_tag('h2',attrs={'class':'catalog-testament'}); heading.string=label; section.append(heading); grid=page.new_tag('div',attrs={'class':'catalog-grid bible-grid'}); section.append(grid)
+ for name in names:
+  match=next((b for b in book_groups if norm(b)==norm(name)),None)
+  if match: used.add(match)
+  grid.append(tile(name,len(book_groups[match]) if match else 0,book_paths.get(match)))
+# Preserve access to metadata spellings outside the canonical list.
+if set(book_groups)-used:
+ heading=page.new_tag('h2'); heading.string='Outras referências'; section.append(heading); grid=page.new_tag('div',attrs={'class':'catalog-grid bible-grid'}); section.append(grid)
+ for name in sorted(set(book_groups)-used): grid.append(tile(name,len(book_groups[name]),book_paths[name]))
+dest.write_text(str(page),encoding='utf-8')
 if len(cards)>6:
  pages=h.new_tag('nav',attrs={'class':'archive-pages','aria-label':'Arquivo de publicações'}); nav.append(pages)
  for i in range(0,len(cards),6):

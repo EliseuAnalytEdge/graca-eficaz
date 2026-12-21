@@ -199,3 +199,18 @@ h3 { font-size: 24px; }
 .archive-pages { display:flex; flex-wrap:wrap; gap:12px; margin-top:20px; }
 .pagination:empty { display:none; }
 @media(min-width:650px){ .archive-grid { grid-template-columns:1fr 1fr; } }
+
+/* Navegação compacta do acervo e índice bíblico. */
+#archive-links > h3 { font:600 16px/1.5 system-ui,sans-serif; margin:24px 0 12px; }
+.catalog-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; }
+.catalog-tile { display:flex; align-items:center; gap:14px; min-height:78px; padding:16px; border:1px solid var(--line); border-radius:8px; background:var(--paper); color:var(--ink); text-decoration:none; }
+.catalog-tile strong,.catalog-tile small { display:block; }
+.catalog-tile small { color:var(--muted); font-size:13px; }
+.catalog-icon { color:var(--blue); font-size:25px; line-height:1; }
+.catalog-arrow { margin-left:auto; color:var(--blue); font-size:25px; }
+a.catalog-tile:hover { border-color:var(--blue); }
+.catalog-empty { background:transparent; }
+.catalog-empty strong,.catalog-empty .catalog-icon { color:var(--muted); }
+.catalog-testament { margin-top:36px; }
+@media(min-width:900px){ .bible-grid { grid-template-columns:repeat(3,minmax(0,1fr)); } }
+@media(max-width:480px){ .catalog-grid { grid-template-columns:1fr; } }
