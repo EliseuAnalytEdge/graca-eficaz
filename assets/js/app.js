@@ -42,7 +42,10 @@ if (list) {
     const value = card.dataset.date;
     return /^\d{4}-\d{2}-\d{2}$/.test(value) && Number.isFinite(Date.parse(value)) ? value : '';
   }
-  function render() {
+  let page = 1;
+  const pager = document.createElement("nav"); pager.className = "pagination"; pager.setAttribute("aria-label", "Páginas de publicações"); list.after(pager);
+  function render(reset = true) {
+    if (reset) page = 1;
     const query = normalize(search.value);
     const category = filter.value;
     const ordered = cards.slice().sort((a, b) => {
@@ -54,10 +57,18 @@ if (list) {
     });
     let count = 0;
     for (const card of ordered) {
-      const visible = (!book.value || card.dataset.book === book.value) && (!category || card.dataset.category.split("|").map(value => value.trim()).includes(category)) && normalize(card.textContent).includes(query);
-      card.hidden = !visible;
+      const visible = (!book.value || card.dataset.book === book.value) && (!category || card.dataset.category.split("|").map(value => value.trim()).includes(category)) && normalize(card.textContent + " " + (card.dataset.themes || "")).includes(query);
       if (visible) count += 1;
+      card.hidden = !visible || count <= (page-1)*6 || count > page*6;
       list.append(card);
+    }
+    pager.replaceChildren();
+    const pages = Math.ceil(count/6);
+    if (pages > 1) {
+      for (const [label,target] of [["Anterior",page-1],["Próxima",page+1]]) {
+        const b=document.createElement("button"); b.textContent=label; b.disabled=target<1||target>pages; b.addEventListener("click",()=>{page=target;render(false);}); pager.append(b);
+        if(label==="Anterior") {const status=document.createElement("span");status.textContent=`Página ${page} de ${pages}`;pager.append(status);}
+      }
     }
     buttons.forEach(button => button.setAttribute('aria-pressed', String(button.dataset.filter === category)));
     document.getElementById('count').textContent = `${count} ${count === 1 ? 'resultado' : 'resultados'}`;

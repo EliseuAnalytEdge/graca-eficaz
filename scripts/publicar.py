@@ -1,27 +1,84 @@
 from pathlib import Path
 from bs4 import BeautifulSoup as B
-import subprocess,json,datetime,math,re,copy,xml.etree.ElementTree as E
+import subprocess,json,datetime,math,re,copy,unicodedata,xml.etree.ElementTree as E
 from html import escape
 root=Path(__file__).resolve().parents[1]; base='https://gracaeficaz.com.br'; home=root/'index.html'; h=B(home.read_text(),'html.parser'); listing=h.select_one('#articles'); template=B((root/'textos/como-a-igreja-cresce.html').read_text(),'html.parser')
+categories=['Exposições Bíblicas','Teologia','Vida Cristã','Dinheiro']
+aliases={'Estudos Bíblicos':'Teologia','Dinheiro à Luz das Escrituras':'Dinheiro'}
+def norm(x): return ''.join(c for c in unicodedata.normalize('NFD',x.casefold()) if not unicodedata.combining(c)).strip()
+def slugify(x): return re.sub(r'[^a-z0-9]+','-',norm(x)).strip('-')
 for f in sorted((root/'originais').glob('*.docx')):
- m=f.with_suffix('.json'); assert m.exists(),f'Falta {m.name}'; d=json.loads(m.read_text()); slug=f.stem; assert re.fullmatch('[a-z0-9]+(?:-[a-z0-9]+)*',slug); title=d['titulo']; ref=d['referencia']; cats=d['categorias']; date=d['data']; datetime.date.fromisoformat(date); book=d['livro']; desc=d['descricao']; assert cats and all(c in ['Estudos Bíblicos','Exposições Bíblicas','Dinheiro à Luz das Escrituras'] for c in cats)
+ m=f.with_suffix('.json'); assert m.exists(),f'Falta {m.name}'; d=json.loads(m.read_text()); slug=f.stem; assert re.fullmatch('[a-z0-9]+(?:-[a-z0-9]+)*',slug); title=d['titulo']; ref=d['referencia']; cats=[aliases.get(c,c) for c in d['categorias']]; date=d['data']; datetime.date.fromisoformat(date); book=d['livro']; desc=d['descricao']; assert cats and all(c in categories for c in cats)
  raw=subprocess.check_output(['pandoc',str(f),'-f','docx','-t','html5'],text=True); body=B(raw,'html.parser'); first=body.find(['h1','p']);
  if first and first.get_text(strip=True)==title: first.decompose()
- mins=max(1,math.ceil(len(body.get_text().split())/200)); s=copy.deepcopy(template); target=s.select_one('#article-body');target.clear();target.append(body);s.h1.string=title;s.select_one('article .eyebrow').string=' · '.join(cats);s.select_one('.reference').string=ref;s.select_one('article .meta').clear();s.select_one('article .meta').append(B(f'Por Eliseu Batista da Silva · <span id="reading-time">{mins} min de leitura</span> · <time datetime="{date}">{date}</time>','html.parser'));url=base+'/textos/'+slug+'.html';s.title.string=title+' | Graça Eficaz';s.select_one('link[rel=canonical]')['href']=url;s.select_one('#source-url').string=url
+ mins=max(1,math.ceil(len(body.get_text().split())/200)); s=B((root/'textos'/f'{slug}.html').read_text(),'html.parser') if (root/'textos'/f'{slug}.html').exists() else copy.deepcopy(template); target=s.select_one('#article-body');target.clear();target.append(body);s.h1.string=title;s.select_one('article .eyebrow').string=' · '.join(cats);s.select_one('.reference').string=ref;s.select_one('article .meta').clear();s.select_one('article .meta').append(B(f'Por Eliseu Batista da Silva · <span id="reading-time">{mins} min de leitura</span> · <time datetime="{date}">{date}</time>','html.parser'));url=base+'/textos/'+slug+'.html';s.title.string=title+' | Graça Eficaz';s.select_one('link[rel=canonical]')['href']=url;s.select_one('#source-url').string=url
  for key,val in {'description':desc,'og:title':title,'og:description':desc,'og:url':url,'og:image':base+'/assets/img/og-image.png','twitter:title':title,'twitter:description':desc,'twitter:image':base+'/assets/img/og-image.png','article:published_time':date}.items():
   t=s.find('meta',attrs={'property':key}) or s.find('meta',attrs={'name':key});t['content']=val
  ld=s.select_one('script[type="application/ld+json"]'); data=json.loads(ld.string);data.update(headline=title,datePublished=date,mainEntityOfPage=url,articleSection=cats,image=base+'/assets/img/og-image.png');ld.string=json.dumps(data,ensure_ascii=False).replace('<','\\u003c');(root/'textos'/f'{slug}.html').write_text(str(s))
+ themes=escape(' | '.join(d.get('temas',[])))
  for old in listing.select('.article'):
   if old.h3.a['href']==f'textos/{slug}.html':old.decompose()
- listing.append(B(f'<article class="article" data-category="{escape(" | ".join(cats))}" data-date="{date}" data-book="{escape(book)}"><span class="eyebrow">{escape(" · ".join(cats))}</span><h3><a href="textos/{slug}.html">{escape(title)}</a></h3><p class="reference">{escape(ref)}</p><p>{escape(desc)}</p><p class="meta"><time datetime="{date}">{date}</time> · {mins} min de leitura</p></article>','html.parser'))
+ listing.append(B(f'<article class="article" data-category="{escape(" | ".join(cats))}" data-date="{date}" data-book="{escape(book)}" data-themes="{themes}"><span class="eyebrow">{escape(" · ".join(cats))}</span><h3><a href="textos/{slug}.html">{escape(title)}</a></h3><p class="reference">{escape(ref)}</p><p>{escape(desc)}</p><p class="meta"><time datetime="{date}">{date}</time> · {mins} min de leitura</p></article>','html.parser'))
  cards=listing.select('.article')
 for c in sorted(listing.select('.article'),key=lambda c:c['data-date'],reverse=True):listing.append(c.extract())
 books=h.select_one('#book');books.clear();books.append(B('<option value="">Todos os livros</option>','html.parser'))
 for b in sorted({c['data-book'] for c in listing.select('.article')}):books.append(B(f'<option>{escape(b)}</option>','html.parser'))
-home.write_text(str(h)); ns='http://www.sitemaps.org/schemas/sitemap/0.9';E.register_namespace('',ns); tree=E.Element('{'+ns+'}urlset');
-for path in ['',*[c.h3.a['href'] for c in listing.select('.article')]]: E.SubElement(E.SubElement(tree,'{'+ns+'}url'),'{'+ns+'}loc').text=base+'/'+path
+# Normalize legacy cards and build the complete catalog.
+cards=listing.select('.article')
+manual={'a-contribuicao-na-igreja-local':['Contribuição','Generosidade','Igreja local'], 'como-a-igreja-cresce':['Dons espirituais','Igreja local','Edificação'], 'o-valor-das-coisas-e-dos-dons':['Amor','Dons espirituais','Fé','Boas obras','Igreja local']}
+for c in cards:
+ cats=[aliases.get(x.strip(),x.strip()) for x in c['data-category'].split('|')]; c['data-category']=' | '.join(cats); c.select_one('.eyebrow').string=' · '.join(cats)
+ if not c.get('data-themes'): c['data-themes']=' | '.join(manual.get(Path(c.h3.a['href']).stem,[]))
+filter=h.select_one('#filter'); filter.clear(); filter.append(B('<option value="">Todas as categorias</option>','html.parser'))
+for cat in categories: filter.append(B(f'<option>{escape(cat)}</option>','html.parser'))
+def parts(c): return {norm(x) for x in c.get('data-themes','').split('|') if x.strip()}
+def cats_of(c): return set(x.strip() for x in c['data-category'].split('|'))
+def passage(c):
+ ref=c.select_one('.reference').get_text(); tail=re.sub('^'+re.escape(c['data-book']), '',ref,flags=re.I).strip(); m=re.fullmatch(r'(\d+)(?:[.:](\d+)(?:[–—-](\d+))?)?',tail)
+ if not m:return None
+ ch,a,b=m.groups(); return int(ch),int(a or 1),int(b or a or 999)
+def score(a,b):
+ n=0
+ if norm(a['data-book'])==norm(b['data-book']):
+  n=20; x,y=passage(a),passage(b)
+  if x and y and x[0]==y[0]: n=50 if max(x[1],y[1])<=min(x[2],y[2]) else 30
+ return n+10*min(3,len(parts(a)&parts(b)))+5*len(cats_of(a)&cats_of(b))
+paths=[]
+# Static archive pages with crawlable links; home retains full catalog for filtering.
+nav=h.select_one('#archive-links')
+if nav: nav.decompose()
+nav=h.new_tag('div',id='archive-links'); listing.insert_after(nav)
+def archive(path,title,items):
+ paths.append(path); dest=root/path; dest.parent.mkdir(exist_ok=True)
+ page=B(str(h),'html.parser'); page.title.string=title+' | Graça Eficaz'; url=base+'/'+path
+ page.select_one('link[rel=canonical]')['href']=url
+ for t in page.select('meta[property="og:url"]'): t['content']=url
+ for t in page.select('meta[property="og:title"],meta[name="twitter:title"]'): t['content']=title+' | Graça Eficaz'
+ for t in page.select('meta[name="description"],meta[property="og:description"],meta[name="twitter:description"]'): t['content']=title+' — publicações do Graça Eficaz.'
+ for t in page.select('script[type="application/ld+json"]'): t.decompose()
+ main=page.select_one('main'); main.clear(); section=B('<section class="wrap section"><a href="/index.html#publicacoes">← Todas as publicações</a><h1></h1><div class="articles"></div></section>','html.parser'); section.h1.string=title
+ for c in items: section.select_one('.articles').append(copy.deepcopy(c))
+ main.append(section)
+ for t in page.select('[href], [src]'):
+  for attr in ('href','src'):
+   v=t.get(attr,'')
+   if v.startswith(('assets/','textos/','index.html')): t[attr]='/'+v
+   elif v=='#contato':t[attr]='/index.html#contato'
+ dest.write_text(str(page),encoding='utf-8')
+for folder,groups in [('livros',{b:[c for c in cards if c['data-book']==b] for b in sorted({c['data-book'] for c in cards})}),('categorias',{cat:[c for c in cards if cat in cats_of(c)] for cat in categories})]:
+ for name,items in groups.items():
+  if not items:continue
+  path=folder+'/'+slugify(name)+'.html'; archive(path,name,items); a=h.new_tag('a',href=path); a.string=name; nav.append(a); nav.append(' ')
+for i in range(0,len(cards),6):
+ path=f'publicacoes/pagina-{i//6+1}.html'; archive(path,f'Publicações — página {i//6+1}',cards[i:i+6]); a=h.new_tag('a',href=path); a.string=f'Página {i//6+1}'; nav.append(a); nav.append(' ')
+for c in cards:
+ f=root/c.h3.a['href']; s=B(f.read_text(),'html.parser'); s.select_one('article .eyebrow').string=' · '.join(c['data-category'].split(' | ')); ld=s.select_one('script[type="application/ld+json"]')
+ if ld:
+  data=json.loads(ld.string); data['articleSection']=c['data-category'].split(' | '); data['keywords']=list(sorted(parts(c))); ld.string=json.dumps(data,ensure_ascii=False).replace('<','\\u003c')
+ aside=s.select_one('.related'); aside.clear(); others=sorted([x for x in cards if x is not c],key=lambda x:(score(c,x),x['data-date']),reverse=True)[:3]
+ if others: aside.append(B('<h2>Leia também</h2>','html.parser'))
+ for other in others: aside.append(B(f'<p><a href="../{other.h3.a["href"]}">{escape(other.h3.get_text())}</a></p>','html.parser'))
+ f.write_text(str(s),encoding='utf-8')
+home.write_text(str(h),encoding='utf-8'); ns='http://www.sitemaps.org/schemas/sitemap/0.9'; E.register_namespace('',ns); tree=E.Element('{'+ns+'}urlset')
+for path in ['',*[c.h3.a['href'] for c in cards],*paths]: E.SubElement(E.SubElement(tree,'{'+ns+'}url'),'{'+ns+'}loc').text=base+'/'+path
 E.ElementTree(tree).write(root/'sitemap.xml',encoding='utf-8',xml_declaration=True)
-for c in listing.select('.article'):
- f=root/c.h3.a['href'];s=B(f.read_text(),'html.parser');aside=s.select_one('.related');aside.clear();aside.append(B('<h2>Leia também</h2>','html.parser'))
- for other in [x for x in listing.select('.article') if x is not c][:3]:aside.append(B(f'<p><a href="../{other.h3.a["href"]}">{escape(other.h3.get_text())}</a></p>','html.parser'))
- f.write_text(str(s))

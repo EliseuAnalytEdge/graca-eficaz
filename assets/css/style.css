@@ -188,3 +188,6 @@ h3 { font-size: 24px; }
 
 /* Alinhamento dos textos das publicações atuais e futuras. */
 .reading p { text-align: justify; }
+
+.pagination { display:flex; gap:12px; align-items:center; justify-content:center; margin-block:20px; }
+#archive-links { display:flex; flex-wrap:wrap; gap:8px 16px; margin-top:20px; font-size:14px; }
