@@ -47,7 +47,7 @@ paths=[]
 # Static archive pages with crawlable links; home retains full catalog for filtering.
 nav=h.select_one('#archive-links')
 if nav: nav.decompose()
-nav=h.new_tag('div',id='archive-links'); listing.insert_after(nav)
+nav=B('<section id="archive-links" aria-labelledby="archive-title"><h2 id="archive-title">Explore o acervo</h2><div class="archive-grid"><div><h3>Livros bíblicos</h3><ul id="archive-books"></ul></div><div><h3>Categorias</h3><ul id="archive-categories"></ul></div></div></section>','html.parser').section; listing.insert_after(nav)
 def archive(path,title,items):
  paths.append(path); dest=root/path; dest.parent.mkdir(exist_ok=True)
  page=B(str(h),'html.parser'); page.title.string=title+' | Graça Eficaz'; url=base+'/'+path
@@ -68,9 +68,20 @@ def archive(path,title,items):
 for folder,groups in [('livros',{b:[c for c in cards if c['data-book']==b] for b in sorted({c['data-book'] for c in cards})}),('categorias',{cat:[c for c in cards if cat in cats_of(c)] for cat in categories})]:
  for name,items in groups.items():
   if not items:continue
-  path=folder+'/'+slugify(name)+'.html'; archive(path,name,items); a=h.new_tag('a',href=path); a.string=name; nav.append(a); nav.append(' ')
-for i in range(0,len(cards),6):
- path=f'publicacoes/pagina-{i//6+1}.html'; archive(path,f'Publicações — página {i//6+1}',cards[i:i+6]); a=h.new_tag('a',href=path); a.string=f'Página {i//6+1}'; nav.append(a); nav.append(' ')
+  path=folder+'/'+slugify(name)+'.html'; archive(path,name,items); a=h.new_tag('a',href=path); a.string=name; li=h.new_tag('li'); li.append(a); nav.select_one('#archive-books' if folder=='livros' else '#archive-categories').append(li)
+if len(cards)>6:
+ pages=h.new_tag('nav',attrs={'class':'archive-pages','aria-label':'Arquivo de publicações'}); nav.append(pages)
+ for i in range(0,len(cards),6):
+  path=f'publicacoes/pagina-{i//6+1}.html'; archive(path,f'Publicações — página {i//6+1}',cards[i:i+6]); a=h.new_tag('a',href=path); a.string=f'Página {i//6+1}'; pages.append(a)
+ # Link all static archive pages to one another.
+ for path in [x for x in paths if x.startswith('publicacoes/')]:
+  dest=root/path; page=B(dest.read_text(),'html.parser'); links=copy.deepcopy(pages)
+  for a in links.select('a'): a['href']='/'+a['href']
+  page.select_one('main section').append(links); dest.write_text(str(page),encoding='utf-8')
+else:
+ # Keep the previously published URL working, but do not list it in the sitemap.
+ dest=root/'publicacoes/pagina-1.html'; dest.parent.mkdir(exist_ok=True)
+ dest.write_text('<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="robots" content="noindex"><meta http-equiv="refresh" content="0; url=/index.html#publicacoes"><title>Publicações | Graça Eficaz</title></head><body><a href="/index.html#publicacoes">Todas as publicações</a></body></html>',encoding='utf-8')
 for c in cards:
  f=root/c.h3.a['href']; s=B(f.read_text(),'html.parser'); s.select_one('article .eyebrow').string=' · '.join(c['data-category'].split(' | ')); ld=s.select_one('script[type="application/ld+json"]')
  if ld:
