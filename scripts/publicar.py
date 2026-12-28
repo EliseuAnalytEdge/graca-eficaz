@@ -97,8 +97,11 @@ book_paths={}
 for name,items in book_groups.items():
  path='livros/'+slugify(name)+'.html'; archive(path,name,items); book_paths[name]=path
 
-def tile(name,count,path=None,symbol='▤',description=None):
+def tile(name,count,path=None,symbol='▤',description=None,*,biblical=False):
  tag='a' if path else 'div'; href=f' href="/{escape(path)}"' if path else ''; cls='catalog-tile' if path else 'catalog-tile catalog-empty'; detail=description or (f'{count} publicação' if count==1 else f'{count} publicações' if count else 'Sem publicações')
+ if biblical:
+  badge=f'<span class="book-count" aria-hidden="true">{count}</span>' if count else ''
+  return B(f'<{tag} class="{cls}"{href}><span class="book-title">{escape(name)}</span>{badge}<span class="book-detail">{escape(detail)}</span></{tag}>','html.parser')
  return B(f'<{tag} class="{cls}"{href}><span class="catalog-icon" aria-hidden="true">{symbol}</span><span><strong>{escape(name)}</strong><small>{escape(detail)}</small></span>'+('<span class="catalog-arrow" aria-hidden="true">›</span>' if path else '')+f'</{tag}>','html.parser')
 for cat,symbol in zip(categories,['▤','◇','♡','◈']):
  items=[c for c in cards if cat in cats_of(c)]; path='categorias/'+slugify(cat)+'.html' if items else None
@@ -113,20 +116,22 @@ for label,names in [('Antigo Testamento',ot),('Novo Testamento',nt)]:
  for name in names:
   match=next((b for b in book_groups if norm(b)==norm(name)),None)
   if match: used.add(match)
-  grid.append(tile(name,len(book_groups[match]) if match else 0,book_paths.get(match)))
+  grid.append(tile(name,len(book_groups[match]) if match else 0,book_paths.get(match),biblical=True))
 # Preserve access to metadata spellings outside the canonical list.
 if set(book_groups)-used:
  heading=page.new_tag('h2'); heading.string='Outras referências'; section.append(heading); grid=page.new_tag('div',attrs={'class':'catalog-grid bible-grid'}); section.append(grid)
- for name in sorted(set(book_groups)-used): grid.append(tile(name,len(book_groups[name]),book_paths[name]))
+ for name in sorted(set(book_groups)-used): grid.append(tile(name,len(book_groups[name]),book_paths[name],biblical=True))
 dest.write_text(str(page),encoding='utf-8')
 if len(cards)>6:
- pages=h.new_tag('nav',attrs={'class':'archive-pages','aria-label':'Arquivo de publicações'}); nav.append(pages)
+ pages=h.new_tag('nav',attrs={'class':'archive-pages','aria-label':'Arquivo de publicações'})
  for i in range(0,len(cards),6):
   path=f'publicacoes/pagina-{i//6+1}.html'; archive(path,f'Publicações — página {i//6+1}',cards[i:i+6]); a=h.new_tag('a',href=path); a.string=f'Página {i//6+1}'; pages.append(a)
  # Link all static archive pages to one another.
  for path in [x for x in paths if x.startswith('publicacoes/')]:
   dest=root/path; page=B(dest.read_text(),'html.parser'); links=copy.deepcopy(pages)
-  for a in links.select('a'): a['href']='/'+a['href']
+  for a in links.select('a'):
+   if a['href']==path: a['aria-current']='page'
+   a['href']='/'+a['href']
   page.select_one('main section').append(links); dest.write_text(str(page),encoding='utf-8')
 else:
  # Keep the previously published URL working, but do not list it in the sitemap.

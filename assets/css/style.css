@@ -196,7 +196,9 @@ h3 { font-size: 24px; }
 .archive-grid h3 { font:600 15px/1.5 system-ui,sans-serif; margin:0 0 8px; }
 .archive-grid ul { list-style:none; margin:0; padding:0; display:flex; flex-wrap:wrap; gap:8px 18px; }
 .archive-grid a { font-size:14px; display:inline-block; padding-block:5px; }
-.archive-pages { display:flex; flex-wrap:wrap; gap:12px; margin-top:20px; }
+.archive-pages { display:flex; justify-content:center; flex-wrap:wrap; gap:12px; margin-block:20px; }
+.archive-pages a { padding:9px 14px; min-height:44px; border:1px solid var(--line); border-radius:6px; background:var(--paper); text-decoration:none; }
+.archive-pages a[aria-current], .archive-pages a:hover { border-color:var(--blue); }
 .pagination:empty { display:none; }
 @media(min-width:650px){ .archive-grid { grid-template-columns:1fr 1fr; } }
 
@@ -214,3 +216,10 @@ a.catalog-tile:hover { border-color:var(--blue); }
 .catalog-testament { margin-top:36px; }
 @media(min-width:900px){ .bible-grid { grid-template-columns:repeat(3,minmax(0,1fr)); } }
 @media(max-width:480px){ .catalog-grid { grid-template-columns:1fr; } }
+
+.bible-grid .catalog-tile { min-height:54px; padding:12px 16px; justify-content:space-between; }
+.bible-grid .book-title { font:400 19px/1.35 Georgia,serif; }
+.bible-grid a .book-title { color:var(--blue); }
+.bible-grid .catalog-empty { color:var(--muted); }
+.bible-grid .book-count { font:400 14px/1.5 system-ui,sans-serif; color:var(--muted); }
+.bible-grid .book-detail { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
