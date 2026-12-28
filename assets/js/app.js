@@ -57,7 +57,7 @@ if (list) {
     });
     let count = 0;
     for (const card of ordered) {
-      const visible = (!book.value || card.dataset.book === book.value) && (!category || card.dataset.category.split("|").map(value => value.trim()).includes(category)) && normalize(card.textContent + " " + (card.dataset.themes || "")).includes(query);
+      const visible = (!book.value || card.dataset.book.split("|").map(value => value.trim()).includes(book.value)) && (!category || card.dataset.category.split("|").map(value => value.trim()).includes(category)) && normalize(card.textContent + " " + (card.dataset.themes || "")).includes(query);
       if (visible) count += 1;
       card.hidden = !visible || count <= (page-1)*6 || count > page*6;
       list.append(card);

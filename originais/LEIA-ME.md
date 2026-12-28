@@ -1,1 +1,3 @@
 Para publicar, envie dois arquivos com o mesmo nome base: exemplo.docx e exemplo.json. O Word deve conter o título e o texto final, sem cabeçalhos administrativos. Use estilos reais para citações e notas. O JSON contém os metadados. Não envie rascunhos privados: o repositório é público.
+
+Em qualquer categoria, use "livros": ["Gênesis", "Gálatas", "Mateus"] ou uma lista com um único livro. Coloque o livro principal primeiro. Inclua apenas os que fundamentam o artigo. A lista não tem limite de quantidade e os nomes repetidos são ignorados. Use os nomes da página Livros da Bíblia. O formato antigo com "livro" continua válido. O campo "referencia" é a passagem exibida ao leitor e pode conter várias passagens separadas por ponto e vírgula.

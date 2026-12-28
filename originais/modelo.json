@@ -1,7 +1,7 @@
 {
   "titulo": "Título do artigo",
   "referencia": "Efésios 4.1–6",
-  "livro": "Efésios",
+  "livros": ["Efésios"],
   "categorias": [
     "Exposições Bíblicas"
   ],

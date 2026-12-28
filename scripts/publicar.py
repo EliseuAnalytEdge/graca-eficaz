@@ -7,10 +7,29 @@ categories=['Exposições Bíblicas','Teologia','Vida Cristã','Dinheiro']
 aliases={'Estudos Bíblicos':'Teologia','Dinheiro à Luz das Escrituras':'Dinheiro'}
 def norm(x): return ''.join(c for c in unicodedata.normalize('NFD',x.casefold()) if not unicodedata.combining(c)).strip()
 def slugify(x): return re.sub(r'[^a-z0-9]+','-',norm(x)).strip('-')
+ot='Gênesis|Êxodo|Levítico|Números|Deuteronômio|Josué|Juízes|Rute|1 Samuel|2 Samuel|1 Reis|2 Reis|1 Crônicas|2 Crônicas|Esdras|Neemias|Ester|Jó|Salmos|Provérbios|Eclesiastes|Cânticos|Isaías|Jeremias|Lamentações|Ezequiel|Daniel|Oseias|Joel|Amós|Obadias|Jonas|Miqueias|Naum|Habacuque|Sofonias|Ageu|Zacarias|Malaquias'.split('|')
+nt='Mateus|Marcos|Lucas|João|Atos|Romanos|1 Coríntios|2 Coríntios|Gálatas|Efésios|Filipenses|Colossenses|1 Tessalonicenses|2 Tessalonicenses|1 Timóteo|2 Timóteo|Tito|Filemom|Hebreus|Tiago|1 Pedro|2 Pedro|1 João|2 João|3 João|Judas|Apocalipse'.split('|')
+assert len(ot)==39 and len(nt)==27
+canonical_books = {norm(name): name for name in ot + nt}
+def read_books(data, filename):
+ raw = data.get('livros', data.get('livro'))
+ if isinstance(raw, str): raw = [raw]
+ if not isinstance(raw, list) or not raw:
+  raise ValueError(f'{filename}: informe pelo menos um livro bíblico')
+ result = []
+ for item in raw:
+  name = canonical_books.get(norm(item)) if isinstance(item, str) else None
+  if not name: raise ValueError(f'{filename}: livro bíblico inválido {item!r}')
+  if name not in result: result.append(name)
+ return result
+
+def books_of(card):
+ return [item.strip() for item in card['data-book'].split('|') if item.strip()]
+
 for f in sorted((root/'originais').glob('*.docx')):
- m=f.with_suffix('.json'); assert m.exists(),f'Falta {m.name}'; d=json.loads(m.read_text()); slug=f.stem; assert re.fullmatch('[a-z0-9]+(?:-[a-z0-9]+)*',slug); title=d['titulo']; ref=d['referencia']; cats=[aliases.get(c,c) for c in d['categorias']]; date=d['data']; datetime.date.fromisoformat(date); book=d['livro']; desc=d['descricao']; assert cats and all(c in categories for c in cats)
+ m=f.with_suffix('.json'); assert m.exists(),f'Falta {m.name}'; d=json.loads(m.read_text()); slug=f.stem; assert re.fullmatch('[a-z0-9]+(?:-[a-z0-9]+)*',slug); title=d['titulo']; ref=d['referencia']; cats=[aliases.get(c,c) for c in d['categorias']]; date=d['data']; datetime.date.fromisoformat(date); book=' | '.join(read_books(d, m.name)); desc=d['descricao']; assert cats and all(c in categories for c in cats)
  raw=subprocess.check_output(['pandoc',str(f),'-f','docx','-t','html5'],text=True); body=B(raw,'html.parser'); first=body.find(['h1','p']);
- if first and first.get_text(strip=True)==title: first.decompose()
+ if first and ' '.join(first.get_text().split())==' '.join(title.split()): first.decompose()
  mins=max(1,math.ceil(len(body.get_text().split())/200)); s=B((root/'textos'/f'{slug}.html').read_text(),'html.parser') if (root/'textos'/f'{slug}.html').exists() else copy.deepcopy(template); target=s.select_one('#article-body');target.clear();target.append(body);s.h1.string=title;s.select_one('article .eyebrow').string=' · '.join(cats);s.select_one('.reference').string=ref;s.select_one('article .meta').clear();s.select_one('article .meta').append(B(f'Por Eliseu Batista da Silva · <span id="reading-time">{mins} min de leitura</span> · <time datetime="{date}">{date}</time>','html.parser'));url=base+'/textos/'+slug+'.html';s.title.string=title+' | Graça Eficaz';s.select_one('link[rel=canonical]')['href']=url;s.select_one('#source-url').string=url
  for key,val in {'description':desc,'og:title':title,'og:description':desc,'og:url':url,'og:image':base+'/assets/img/og-image.png','twitter:title':title,'twitter:description':desc,'twitter:image':base+'/assets/img/og-image.png','article:published_time':date}.items():
   t=s.find('meta',attrs={'property':key}) or s.find('meta',attrs={'name':key});t['content']=val
@@ -22,7 +41,7 @@ for f in sorted((root/'originais').glob('*.docx')):
  cards=listing.select('.article')
 for c in sorted(listing.select('.article'),key=lambda c:c['data-date'],reverse=True):listing.append(c.extract())
 books=h.select_one('#book');books.clear();books.append(B('<option value="">Todos os livros</option>','html.parser'))
-for b in sorted({c['data-book'] for c in listing.select('.article')}):books.append(B(f'<option>{escape(b)}</option>','html.parser'))
+for b in sorted({name for c in listing.select('.article') for name in books_of(c)}):books.append(B(f'<option>{escape(b)}</option>','html.parser'))
 # Normalize legacy cards and build the complete catalog.
 cards=listing.select('.article')
 manual={'a-contribuicao-na-igreja-local':['Contribuição','Generosidade','Igreja local'], 'como-a-igreja-cresce':['Dons espirituais','Igreja local','Edificação'], 'o-valor-das-coisas-e-dos-dons':['Amor','Dons espirituais','Fé','Boas obras','Igreja local']}
@@ -33,15 +52,18 @@ filter=h.select_one('#filter'); filter.clear(); filter.append(B('<option value="
 for cat in categories: filter.append(B(f'<option>{escape(cat)}</option>','html.parser'))
 def parts(c): return {norm(x) for x in c.get('data-themes','').split('|') if x.strip()}
 def cats_of(c): return set(x.strip() for x in c['data-category'].split('|'))
-def passage(c):
- ref=c.select_one('.reference').get_text(); tail=re.sub('^'+re.escape(c['data-book']), '',ref,flags=re.I).strip(); m=re.fullmatch(r'(\d+)(?:[.:](\d+)(?:[–—-](\d+))?)?',tail)
+def passage(c, book):
+ refs=c.select_one('.reference').get_text().split(';')
+ pattern=r'^'+re.escape(book)+r'(?=\s|[0-9])'
+ ref=next((r.strip() for r in refs if re.match(pattern,r.strip(),re.I)), '')
+ tail=re.sub(pattern, '',ref,flags=re.I).strip(); m=re.fullmatch(r'(\d+)(?:[.:](\d+)(?:[–—-](\d+))?)?',tail)
  if not m:return None
  ch,a,b=m.groups(); return int(ch),int(a or 1),int(b or a or 999)
 def score(a,b):
  n=0
- if norm(a['data-book'])==norm(b['data-book']):
-  n=20; x,y=passage(a),passage(b)
-  if x and y and x[0]==y[0]: n=50 if max(x[1],y[1])<=min(x[2],y[2]) else 30
+ for book in set(books_of(a)) & set(books_of(b)):
+  n=max(n,20); x,y=passage(a,book),passage(b,book)
+  if x and y and x[0]==y[0]: n=max(n,50 if max(x[1],y[1])<=min(x[2],y[2]) else 30)
  return n+10*min(3,len(parts(a)&parts(b)))+5*len(cats_of(a)&cats_of(b))
 paths=[]
 # Static archive pages with crawlable links; home retains full catalog for filtering.
@@ -67,10 +89,10 @@ def archive(path,title,items):
    elif v=='#contato':t[attr]='/index.html#contato'
  dest.write_text(str(page),encoding='utf-8')
 # Canonical order of the 66 books; only existing archives receive links.
-ot='Gênesis|Êxodo|Levítico|Números|Deuteronômio|Josué|Juízes|Rute|1 Samuel|2 Samuel|1 Reis|2 Reis|1 Crônicas|2 Crônicas|Esdras|Neemias|Ester|Jó|Salmos|Provérbios|Eclesiastes|Cânticos|Isaías|Jeremias|Lamentações|Ezequiel|Daniel|Oseias|Joel|Amós|Obadias|Jonas|Miqueias|Naum|Habacuque|Sofonias|Ageu|Zacarias|Malaquias'.split('|')
-nt='Mateus|Marcos|Lucas|João|Atos|Romanos|1 Coríntios|2 Coríntios|Gálatas|Efésios|Filipenses|Colossenses|1 Tessalonicenses|2 Tessalonicenses|1 Timóteo|2 Timóteo|Tito|Filemom|Hebreus|Tiago|1 Pedro|2 Pedro|1 João|2 João|3 João|Judas|Apocalipse'.split('|')
-assert len(ot)==39 and len(nt)==27
-book_groups={b:[c for c in cards if c['data-book']==b] for b in sorted({c['data-book'] for c in cards})}
+book_groups={}
+for card in cards:
+ for book in books_of(card): book_groups.setdefault(book, []).append(card)
+book_groups=dict(sorted(book_groups.items()))
 book_paths={}
 for name,items in book_groups.items():
  path='livros/'+slugify(name)+'.html'; archive(path,name,items); book_paths[name]=path
