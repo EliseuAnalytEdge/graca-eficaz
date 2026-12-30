@@ -56,9 +56,9 @@ def passage(c, book):
  refs=c.select_one('.reference').get_text().split(';')
  pattern=r'^'+re.escape(book)+r'(?=\s|[0-9])'
  ref=next((r.strip() for r in refs if re.match(pattern,r.strip(),re.I)), '')
- tail=re.sub(pattern, '',ref,flags=re.I).strip(); m=re.fullmatch(r'(\d+)(?:[.:](\d+)(?:[–—-](\d+))?)?',tail)
+ tail=re.sub(pattern, '',ref,flags=re.I).strip(); m=re.fullmatch(r'(\d+)(?:[.:](\d+)(?:[–—-](\d+)(?:[.:](\d+))?)?)?',tail)
  if not m:return None
- ch,a,b=m.groups(); return int(ch),int(a or 1),int(b or a or 999)
+ ch,a,b,end=m.groups(); return int(ch),int(a or 1),int(b if b and not end else a or 999)
 def score(a,b):
  n=0
  for book in set(books_of(a)) & set(books_of(b)):
@@ -148,3 +148,7 @@ for c in cards:
 home.write_text(str(h),encoding='utf-8'); ns='http://www.sitemaps.org/schemas/sitemap/0.9'; E.register_namespace('',ns); tree=E.Element('{'+ns+'}urlset')
 for path in ['',*[c.h3.a['href'] for c in cards],*paths]: E.SubElement(E.SubElement(tree,'{'+ns+'}url'),'{'+ns+'}loc').text=base+'/'+path
 E.ElementTree(tree).write(root/'sitemap.xml',encoding='utf-8',xml_declaration=True)
+
+# Melhorias permanentes, reaplicadas a cada publicação.
+from melhorar import enhance
+enhance(root, base, cards, books_of, cats_of, passage)
