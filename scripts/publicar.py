@@ -152,3 +152,6 @@ E.ElementTree(tree).write(root/'sitemap.xml',encoding='utf-8',xml_declaration=Tr
 # Melhorias permanentes, reaplicadas a cada publicação.
 from melhorar import enhance
 enhance(root, base, cards, books_of, cats_of, passage)
+
+from newsletter import newsletter
+newsletter(root, base, cards)

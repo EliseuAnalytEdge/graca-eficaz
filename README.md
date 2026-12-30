@@ -1,5 +1,5 @@
 # Graça Eficaz
-Site estático. Para instalar esta atualização, envie o conteúdo do ZIP à raiz do repositório, incluindo a pasta oculta `.github` (se necessário crie o arquivo `.github/workflows/publicar.yml` manualmente). Não apague CNAME. Exclua apenas autor.png da raiz, não assets/img/autor.png.
+Site estático. Para instalar esta atualização, envie o conteúdo do ZIP à raiz do repositório, incluindo a pasta oculta `.github` (se necessário crie o arquivo `.github/workflows/publicar.yml` manualmente). Não apague CNAME. Preserve assets/img/autor.png.
 
 ## Automação
 Em Settings → Pages → Build and deployment → Source, selecione GitHub Actions. Em Settings → Actions → General, permita workflows e escrita do token se necessário. Em Actions → Publicar textos → Run workflow, execute e confira o deploy. O workflow gera e publica o site, preservando os artigos existentes. Não use simultaneamente a publicação por branch.
@@ -23,3 +23,9 @@ Verifique a propriedade do domínio em https://search.google.com/search-console 
 
 ### Publicação
 Envie o conteúdo do ZIP ao repositório, preservando a pasta `.github`. O workflow existente executará `scripts/publicar.py`, que chama `scripts/melhorar.py`. Não é necessário editar manualmente os HTMLs a cada artigo.
+
+## Newsletter e RSS
+O feed `https://gracaeficaz.com.br/feed.xml` contém título, resumo, data e link de cada publicação, sem reproduzir o artigo integral. É regenerado a cada publicação. Para ativar a newsletter, configure um provedor de RSS para e-mail que ofereça confirmação de inscrição, cancelamento e envio automático; verifique os limites e custos do plano. Configure o feed no provedor, escolha um modelo com título, resumo e botão **Ler publicação** apontando para o link de cada item. Evite disparar o acervo antigo na ativação. Copie o endereço HTTPS da página de inscrição do provedor para `assets/newsletter.json` no campo `signup_url`. Até essa configuração, o site mostra somente o RSS; não coleta e-mails nem dispara mensagens. Os inscritos ficam no provedor. Revise o aviso de privacidade e configure o remetente conforme as exigências do serviço. O botão de contato usa mailto; o endereço não aparece no texto visível, mas permanece acessível no código HTML. O workflow atualizado precisa ser enviado separadamente se o upload web omitir `.github`.
+
+## Diagnóstico do runner
+O workflow usa ubuntu-22.04 nos dois jobs como tentativa de diagnóstico da fila. Isso não garante disponibilidade. A geração local foi testada com Pandoc e Python; o deploy remoto ainda precisa ser confirmado.
