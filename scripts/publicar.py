@@ -1,6 +1,6 @@
 from pathlib import Path
 from bs4 import BeautifulSoup as B
-import subprocess,json,datetime,math,re,copy,unicodedata,xml.etree.ElementTree as E
+import subprocess,json,datetime,math,re,unicodedata,xml.etree.ElementTree as E
 from html import escape
 root=Path(__file__).resolve().parents[1]; base='https://gracaeficaz.com.br'; home=root/'index.html'; h=B(home.read_text(),'html.parser'); listing=h.select_one('#articles'); template=B((root/'textos/como-a-igreja-cresce.html').read_text(),'html.parser')
 categories=['Exposições Bíblicas','Teologia','Vida Cristã','Dinheiro']
@@ -30,7 +30,7 @@ for f in sorted((root/'originais').glob('*.docx')):
  m=f.with_suffix('.json'); assert m.exists(),f'Falta {m.name}'; d=json.loads(m.read_text()); slug=f.stem; assert re.fullmatch('[a-z0-9]+(?:-[a-z0-9]+)*',slug); title=d['titulo']; ref=d['referencia']; cats=[aliases.get(c,c) for c in d['categorias']]; date=d['data']; datetime.date.fromisoformat(date); book=' | '.join(read_books(d, m.name)); desc=d['descricao']; assert cats and all(c in categories for c in cats)
  raw=subprocess.check_output(['pandoc',str(f),'-f','docx','-t','html5'],text=True); body=B(raw,'html.parser'); first=body.find(['h1','p']);
  if first and ' '.join(first.get_text().split())==' '.join(title.split()): first.decompose()
- mins=max(1,math.ceil(len(body.get_text().split())/200)); s=B((root/'textos'/f'{slug}.html').read_text(),'html.parser') if (root/'textos'/f'{slug}.html').exists() else copy.deepcopy(template); target=s.select_one('#article-body');target.clear();target.append(body);s.h1.string=title;s.select_one('article .eyebrow').string=' · '.join(cats);s.select_one('.reference').string=ref;s.select_one('article .meta').clear();s.select_one('article .meta').append(B(f'Por Eliseu Batista da Silva · <span id="reading-time">{mins} min de leitura</span> · <time datetime="{date}">{date}</time>','html.parser'));url=base+'/textos/'+slug+'.html';s.title.string=title+' | Graça Eficaz';s.select_one('link[rel=canonical]')['href']=url;s.select_one('#source-url').string=url
+ mins=max(1,math.ceil(len(body.get_text().split())/200)); s=B((root/'textos'/f'{slug}.html').read_text(),'html.parser') if (root/'textos'/f'{slug}.html').exists() else B(str(template),'html.parser'); target=s.select_one('#article-body');target.clear();target.append(body);s.h1.string=title;s.select_one('article .eyebrow').string=' · '.join(cats);s.select_one('.reference').string=ref;s.select_one('article .meta').clear();s.select_one('article .meta').append(B(f'Por Eliseu Batista da Silva · <span id="reading-time">{mins} min de leitura</span> · <time datetime="{date}">{date}</time>','html.parser'));url=base+'/textos/'+slug+'.html';s.title.string=title+' | Graça Eficaz';s.select_one('link[rel=canonical]')['href']=url;s.select_one('#source-url').string=url
  for key,val in {'description':desc,'og:title':title,'og:description':desc,'og:url':url,'og:image':base+'/assets/img/og-image.png','twitter:title':title,'twitter:description':desc,'twitter:image':base+'/assets/img/og-image.png','article:published_time':date}.items():
   t=s.find('meta',attrs={'property':key}) or s.find('meta',attrs={'name':key});t['content']=val
  ld=s.select_one('script[type="application/ld+json"]'); data=json.loads(ld.string);data.update(headline=title,datePublished=date,mainEntityOfPage=url,articleSection=cats,image=base+'/assets/img/og-image.png');ld.string=json.dumps(data,ensure_ascii=False).replace('<','\\u003c');(root/'textos'/f'{slug}.html').write_text(str(s))
@@ -80,7 +80,7 @@ def archive(path,title,items):
  for t in page.select('meta[name="description"],meta[property="og:description"],meta[name="twitter:description"]'): t['content']=title+' — publicações do Graça Eficaz.'
  for t in page.select('script[type="application/ld+json"]'): t.decompose()
  main=page.select_one('main'); main.clear(); section=B('<section class="wrap section"><a href="/index.html#publicacoes">← Todas as publicações</a><h1></h1><div class="articles"></div></section>','html.parser'); section.h1.string=title
- for c in items: section.select_one('.articles').append(copy.deepcopy(c))
+ for c in items: section.select_one('.articles').append(B(str(c),'html.parser').article)
  main.append(section)
  for t in page.select('[href], [src]'):
   for attr in ('href','src'):
@@ -128,7 +128,7 @@ if len(cards)>6:
   path=f'publicacoes/pagina-{i//6+1}.html'; archive(path,f'Publicações — página {i//6+1}',cards[i:i+6]); a=h.new_tag('a',href=path); a.string=f'Página {i//6+1}'; pages.append(a)
  # Link all static archive pages to one another.
  for path in [x for x in paths if x.startswith('publicacoes/')]:
-  dest=root/path; page=B(dest.read_text(),'html.parser'); links=copy.deepcopy(pages)
+  dest=root/path; page=B(dest.read_text(),'html.parser'); links=B(str(pages),'html.parser').nav
   for a in links.select('a'):
    if a['href']==path: a['aria-current']='page'
    a['href']='/'+a['href']
