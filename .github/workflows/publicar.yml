@@ -12,11 +12,11 @@ permissions:
 
 concurrency:
   group: publicar-textos
-  cancel-in-progress: false
+  cancel-in-progress: true
 
 jobs:
   publicar:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-22.04
 
     steps:
       - uses: actions/checkout@v4
@@ -24,13 +24,14 @@ jobs:
       - run: sudo apt-get update && sudo apt-get install -y pandoc python3-bs4
 
       - run: /usr/bin/python3 scripts/publicar.py
+      - run: /usr/bin/python3 scripts/verificar_site.py .
 
       - name: Atualizar arquivos gerados
         run: |
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
 
-          git add index.html sitemap.xml textos
+          git add index.html sitemap.xml feed.xml textos
 
           for pasta in categorias livros paginas publicacoes acervo; do
             if [ -d "$pasta" ]; then
@@ -47,7 +48,7 @@ jobs:
         run: |
           mkdir -p _site
 
-          cp -r index.html 404.html CNAME robots.txt sitemap.xml assets textos _site/
+          cp -r index.html 404.html CNAME robots.txt sitemap.xml feed.xml assets textos _site/
 
           for pasta in categorias livros paginas publicacoes acervo; do
             if [ -d "$pasta" ]; then
@@ -61,7 +62,7 @@ jobs:
 
   deploy:
     needs: publicar
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-22.04
 
     environment:
       name: github-pages
