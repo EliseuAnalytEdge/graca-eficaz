@@ -1,19 +1,30 @@
 from bs4 import BeautifulSoup as B
 import json, xml.etree.ElementTree as E
+from hashlib import sha256
 from pathlib import Path
 
 def enhance(root, base, cards, books_of, cats_of, passage):
     dates={c.h3.a['href']:c['data-date'] for c in cards}
+    # Uma publicação pode ser aberta em uma aba ou na janela do aplicativo.
+    # Nenhum HTML público deve trazer a lista ou o atalho de leituras pessoais.
+    def versioned(path):
+        digest = sha256((root / path).read_bytes()).hexdigest()[:12]
+        return f'/{path}?v={digest}'
+    reading = versioned('assets/js/reading.js')
+    stylesheet = versioned('assets/css/style.css')
     for f in root.rglob('*.html'):
         s=B(f.read_text(encoding='utf-8'),'html.parser')
         if not s.select_one('.site-header'): continue
-        for old in s.select('#ge-enhancements, #ge-saved-link, #ge-series'): old.decompose()
-        script=s.new_tag('script',src='/assets/js/reading.js',id='ge-enhancements',defer=''); s.head.append(script)
-        nav=s.select_one('.site-header nav'); a=s.new_tag('a',href='/index.html#salvos',id='ge-saved-link'); a.string='Salvos'; nav.insert(-1,a)
-        if f==root/'index.html':
-            for old in s.select('#salvos'): old.decompose()
-            section=B('<section class="wrap section" id="salvos"><h2>Minhas publicações salvas</h2><p class="muted">Favoritos e leituras para depois, neste navegador.</p><div id="ge-saved-list"><p>Nenhuma publicação salva.</p></div></section>','html.parser')
-            s.select_one('#publicacoes').insert_after(section)
+        for old in s.select('#ge-enhancements, #ge-saved-link, #ge-series, link[rel="manifest"]'):
+            old.decompose()
+        if f == root / 'index.html':
+            for old in s.select('section#salvos'):
+                old.decompose()
+        for link in s.select('link[rel="stylesheet"]'):
+            if link.get('href', '').split('?')[0].endswith('assets/css/style.css'):
+                link['href'] = stylesheet
+        s.head.append(s.new_tag('link', rel='manifest', href='/assets/manifest.webmanifest'))
+        s.head.append(s.new_tag('script',src=reading,id='ge-enhancements',defer=''))
         rel=f.relative_to(root).as_posix()
         if rel in dates:
             c=next(x for x in cards if x.h3.a['href']==rel)

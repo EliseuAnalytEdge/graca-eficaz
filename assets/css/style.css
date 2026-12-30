@@ -231,3 +231,40 @@ a.catalog-tile:hover { border-color:var(--blue); }
 .ge-newsletter { border-top: 1px solid var(--line); padding-block: 1.5rem; margin-block: 1.5rem; }
 .ge-newsletter .btn { display: inline-block; margin-right: 1rem; }
 .ge-newsletter h2 { margin-top: 0; }
+
+/* Acesso às leituras pessoais na janela do aplicativo. */
+.nav #ge-saved-link {
+  background: transparent;
+  color: var(--blue);
+  font-size: 14px;
+  font-weight: 600;
+  border: 0;
+  padding-inline: 0;
+}
+.ge-saved-dialog {
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  width: min(32rem, calc(100% - 32px));
+  max-height: 82vh;
+  max-height: 82dvh;
+  overflow: auto;
+  overscroll-behavior: contain;
+  color: var(--ink);
+  background: var(--paper);
+  padding: clamp(16px, 4vw, 28px);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  box-shadow: 0 14px 48px #0003;
+}
+.ge-saved-dialog:not([open]) { display: none; }
+.ge-saved-dialog::backdrop { background: #0a12209c; }
+.ge-saved-head { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.ge-saved-head h2 { margin: 0; font-size: 30px; }
+.ge-saved-dialog .muted { font-size: 14px; margin: 6px 0 20px; }
+.ge-saved-dialog h3 { font-size: 21px; margin: 22px 0 0; }
+.ge-saved-dialog .ge-saved-row { margin: 0; gap: 12px; }
+.ge-saved-dialog .ge-saved-row a { flex: 1 1 11rem; }
+.ge-saved-dialog button { min-height: 44px; font-size: 14px; }
+.ge-saved-dialog .ge-reader-status:empty { margin: 0; }
+@media print { .ge-saved-dialog, .ge-saved-dialog::backdrop { display: none !important; } }

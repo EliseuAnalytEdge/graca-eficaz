@@ -10,7 +10,9 @@ A foto continua em assets/img/autor.png. O domínio e os endereços antigos são
 
 ## Melhorias de leitura (30/12/2026)
 
-- Favoritos, ler depois e tamanho da fonte são armazenados localmente, sem conta ou sincronização entre dispositivos.
+- Ao abrir o Graça Eficaz pelo ícone do aplicativo web instalado, cada artigo oferece **Favoritar** e **Ler depois**. O menu **Salvos** abre as listas preenchidas e desaparece ao remover o último item. Essas opções ficam fora das abas comuns, inclusive para quem já instalou o site. O ajuste da fonte continua disponível em todos os modos.
+- Para usar o aplicativo, abra o site em um navegador compatível, escolha a opção de instalar ou adicionar à tela inicial como aplicativo e inicie pelo ícone. Um atalho que apenas abre uma aba continua no modo de navegador. O aplicativo usa a versão publicada e precisa de internet.
+- Os itens permanecem no armazenamento local (`ge-saved-v1`), sem envio ao servidor, conta ou sincronização. As listas anteriores são preservadas quando o aplicativo usa o mesmo armazenamento. Algumas plataformas criam um espaço separado para a instalação. O modo de exibição controla a interface e não funciona como senha. Quem usa o mesmo aplicativo e perfil pode abrir a lista.
 - Selecione um trecho do artigo para compartilhar (até 1.200 caracteres). A referência bíblica reconhecida abre um cartão com a referência por extenso e um link externo para consulta na ARC; não reproduzimos automaticamente versículos de traduções protegidas. Referências abreviadas sem nome de livro, partidas entre elementos HTML ou com sintaxe incomum podem não ser reconhecidas.
 - A sequência de exposições é ordenada por passagem principal dentro do livro, quando há pelo menos duas exposições com referência reconhecida.
 - O artigo Eis o homem! foi incluído com o Word original intacto e metadados de 30/12/2026.
