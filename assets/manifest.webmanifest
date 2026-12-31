@@ -7,6 +7,9 @@
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
+  "related_applications": [
+    { "platform": "webapp", "url": "/assets/manifest.webmanifest", "id": "https://gracaeficaz.com.br/" }
+  ],
   "background_color": "#171e27",
   "theme_color": "#202832",
   "icons": [

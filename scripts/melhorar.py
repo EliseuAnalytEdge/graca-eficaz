@@ -82,7 +82,31 @@ def article_controls(s):
     printer['aria-label'] = 'Imprimir ou salvar em PDF'
     actions = s.select_one('.actions')
     actions['role'] = 'group'
-    actions['aria-label'] = 'Compartilhar ou imprimir a publicação'
+    actions['aria-label'] = 'Ações da publicação'
+
+
+def install_button(s, home):
+    """O convite fica oculto até o dispositivo indicar o modo de exibição."""
+    button = s.new_tag('button', id='ge-install', type='button', hidden='')
+    text = 'Instalar aplicativo'
+    if home:
+        primary = s.select_one('.hero .btn')
+        actions = s.select_one('.hero .ge-hero-actions')
+        if not actions:
+            actions = s.new_tag('div', attrs={'class': 'ge-hero-actions'})
+            primary.wrap(actions)
+        caption = s.new_tag('small', id='ge-install-caption')
+        caption.string = 'Salve textos para ler depois.'
+        button['aria-labelledby'] = 'ge-install-label'
+        button['aria-describedby'] = caption['id']
+        label = s.new_tag('span', id='ge-install-label')
+        label.string = text
+        button.append(label)
+        button.append(caption)
+    else:
+        actions = s.select_one('.actions')
+        button.string = text
+    actions.append(button)
 
 
 def reference(card, book=None):
@@ -172,6 +196,7 @@ def enhance(root, base, cards, books_of, cats_of, passage, score):
         return f'/{path}?v={digest}'
 
     app = versioned('assets/js/app.js')
+    install = versioned('assets/js/install.js')
     reading = versioned('assets/js/reading.js')
     stylesheet = versioned('assets/css/style.css')
     template = B((root / 'textos/como-a-igreja-cresce.html').read_text(encoding='utf-8'), 'html.parser')
@@ -180,7 +205,7 @@ def enhance(root, base, cards, books_of, cats_of, passage, score):
         s = B(f.read_text(encoding='utf-8'), 'html.parser')
         if not s.select_one('.site-header'):
             continue
-        for old in s.select('#ge-enhancements, #ge-saved-link, link[rel="manifest"]'):
+        for old in s.select('#ge-enhancements, #ge-saved-link, #ge-install, #ge-install-script, link[rel="manifest"]'):
             old.decompose()
         if f == root / 'index.html':
             for old in s.select('section#salvos'):
@@ -197,6 +222,9 @@ def enhance(root, base, cards, books_of, cats_of, passage, score):
         s.head.append(s.new_tag('link', rel='manifest', href='/assets/manifest.webmanifest'))
         s.head.append(s.new_tag('script', src=reading, id='ge-enhancements', defer=''))
         rel = f.relative_to(root).as_posix()
+        if rel == 'index.html' or rel in by_path:
+            install_button(s, rel == 'index.html')
+            s.head.append(s.new_tag('script', src=install, id='ge-install-script', defer=''))
         if rel in by_path:
             c = by_path[rel]
             article_controls(s)

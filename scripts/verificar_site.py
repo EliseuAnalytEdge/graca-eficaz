@@ -45,6 +45,11 @@ for file in root.rglob('*.html'):
                 if batch != [a['href'].lstrip('/') for a in catalog[6*(n-1):6*n]]:
                     errors.append(f'As publicações de {path} diferem do acervo.')
     if file == root/'index.html' or soup.select_one('#article-body'):
+        location = '.hero .ge-hero-actions' if file == root/'index.html' else '.actions'
+        if (len(soup.select('#ge-install')) != 1 or
+                not soup.select_one(location + ' button#ge-install[type="button"][hidden]') or
+                len(soup.select('script[defer][src^="/assets/js/install.js?v="]')) != 1):
+            errors.append(f'{file.relative_to(root)} deve ter um único botão de instalação e seu script.')
         if signup and [a.get('href') for a in soup.select('#ge-newsletter a')] != [signup]:
             errors.append(f'{file.relative_to(root)} precisa de um só link de inscrição válido.')
         if not soup.select_one('head link[type="application/rss+xml"][href="/feed.xml"]'):
