@@ -141,9 +141,6 @@ for c in cards:
  f=root/c.h3.a['href']; s=B(f.read_text(),'html.parser'); s.select_one('article .eyebrow').string=' · '.join(c['data-category'].split(' | ')); ld=s.select_one('script[type="application/ld+json"]')
  if ld:
   data=json.loads(ld.string); data['articleSection']=c['data-category'].split(' | '); data['keywords']=list(sorted(parts(c))); ld.string=json.dumps(data,ensure_ascii=False).replace('<','\\u003c')
- aside=s.select_one('.related'); aside.clear(); others=sorted([x for x in cards if x is not c],key=lambda x:(score(c,x),x['data-date']),reverse=True)[:3]
- if others: aside.append(B('<h2>Leia também</h2>','html.parser'))
- for other in others: aside.append(B(f'<p><a href="../{other.h3.a["href"]}">{escape(other.h3.get_text())}</a></p>','html.parser'))
  f.write_text(str(s),encoding='utf-8')
 home.write_text(str(h),encoding='utf-8'); ns='http://www.sitemaps.org/schemas/sitemap/0.9'; E.register_namespace('',ns); tree=E.Element('{'+ns+'}urlset')
 for path in ['',*[c.h3.a['href'] for c in cards],*paths]: E.SubElement(E.SubElement(tree,'{'+ns+'}url'),'{'+ns+'}loc').text=base+'/'+path
@@ -151,7 +148,7 @@ E.ElementTree(tree).write(root/'sitemap.xml',encoding='utf-8',xml_declaration=Tr
 
 # Melhorias permanentes, reaplicadas a cada publicação.
 from melhorar import enhance
-enhance(root, base, cards, books_of, cats_of, passage)
+enhance(root, base, cards, books_of, cats_of, passage, score)
 
 from newsletter import newsletter
 newsletter(root, base, cards)

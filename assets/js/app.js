@@ -14,6 +14,7 @@ function applyTheme() {
   const dark = chosenTheme ? chosenTheme === 'dark' : systemTheme.matches;
   document.documentElement.dataset.theme = dark ? 'dark' : 'light';
   themeButton.setAttribute('aria-pressed', String(dark));
+  themeButton.title = dark ? 'Usar tema claro' : 'Usar tema escuro';
 }
 if (themeButton) {
   applyTheme();
@@ -42,10 +43,25 @@ if (list) {
     const value = card.dataset.date;
     return /^\d{4}-\d{2}-\d{2}$/.test(value) && Number.isFinite(Date.parse(value)) ? value : '';
   }
-  let page = 1;
-  const pager = document.createElement("nav"); pager.className = "pagination"; pager.setAttribute("aria-label", "Páginas de publicações"); list.after(pager);
+  // Os arquivos numerados continuam disponíveis para indexação. A página
+  // inicial revela os demais resultados sem trocar os textos que já aparecem.
+  const batch = 6;
+  let limit = batch;
+  const more = document.createElement('button');
+  more.type = 'button';
+  more.className = 'show-more';
+  more.textContent = 'Ver mais publicações';
+  more.setAttribute('aria-controls', 'articles');
+  more.addEventListener('click', () => {
+    const previous = limit;
+    limit += batch;
+    render(false);
+    const next = list.querySelectorAll('.article:not([hidden]) h3 a')[previous];
+    if (next) next.focus({ preventScroll: true });
+  });
+  list.after(more);
   function render(reset = true) {
-    if (reset) page = 1;
+    if (reset) limit = batch;
     const query = normalize(search.value);
     const category = filter.value;
     const ordered = cards.slice().sort((a, b) => {
@@ -59,17 +75,10 @@ if (list) {
     for (const card of ordered) {
       const visible = (!book.value || card.dataset.book.split("|").map(value => value.trim()).includes(book.value)) && (!category || card.dataset.category.split("|").map(value => value.trim()).includes(category)) && normalize(card.textContent + " " + (card.dataset.themes || "")).includes(query);
       if (visible) count += 1;
-      card.hidden = !visible || count <= (page-1)*6 || count > page*6;
+      card.hidden = !visible || count > limit;
       list.append(card);
     }
-    pager.replaceChildren();
-    const pages = Math.ceil(count/6);
-    if (pages > 1) {
-      for (const [label,target] of [["Anterior",page-1],["Próxima",page+1]]) {
-        const b=document.createElement("button"); b.textContent=label; b.disabled=target<1||target>pages; b.addEventListener("click",()=>{page=target;render(false);}); pager.append(b);
-        if(label==="Anterior") {const status=document.createElement("span");status.textContent=`Página ${page} de ${pages}`;pager.append(status);}
-      }
-    }
+    more.hidden = count <= limit;
     buttons.forEach(button => button.setAttribute('aria-pressed', String(button.dataset.filter === category)));
     document.getElementById('count').textContent = `${count} ${count === 1 ? 'resultado' : 'resultados'}`;
     document.getElementById('empty').hidden = count !== 0;
@@ -113,10 +122,8 @@ for (const link of document.querySelectorAll('a[href^="#"]')) {
 const body = document.getElementById('article-body');
 if (body) {
   const status = document.getElementById('status');
-  const url = new URL(location.href);
-  url.hash = '';
-  url.search = '';
-  const publicUrl = url.protocol === 'https:' || url.protocol === 'http:';
+  const url = new URL(document.querySelector('link[rel=canonical]').href);
+  const publicUrl = location.protocol === 'https:' || location.protocol === 'http:';
   const whatsapp = document.getElementById('whatsapp');
   const copy = document.getElementById('copy');
   document.querySelector('.actions').hidden = false;
@@ -124,7 +131,6 @@ if (body) {
   copy.hidden = !publicUrl;
   if (publicUrl) {
     whatsapp.href = 'https://wa.me/?text=' + encodeURIComponent(document.title + '\n' + url.href);
-    document.getElementById('source-url').textContent = url.href;
   }
   copy.addEventListener('click', async () => {
     try {

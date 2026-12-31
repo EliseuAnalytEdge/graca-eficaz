@@ -11,8 +11,40 @@
  const body=document.getElementById('article-body');
  if(body){
  const path=new URL(document.querySelector('link[rel=canonical]').href).pathname,title=document.querySelector('article h1').textContent;
- const bar=el('div','','ge-reader-tools');bar.setAttribute('aria-label','Ferramentas de leitura'); const status=el('span','','ge-reader-status');status.setAttribute('role','status');
- let size=Number(read(fontKey,19));if(!Number.isFinite(size))size=19;size=Math.min(28,Math.max(16,size));const apply=()=>{body.style.fontSize=size+'px';fontLabel.textContent=size+' px'};const fontLabel=el('span');fontLabel.setAttribute('aria-live','polite');for(const [label,delta] of [['A−',-1],['A+',1]]){const b=button(label,()=>{size=Math.min(28,Math.max(16,size+delta));apply();write(fontKey,size)});b.setAttribute('aria-label',delta<0?'Diminuir fonte':'Aumentar fonte');bar.append(b)}bar.append(fontLabel,status);body.before(bar);apply();
+ const bar = el('div', '', 'ge-reader-tools');
+ bar.setAttribute('role', 'group');
+ bar.setAttribute('aria-label', 'Ferramentas de leitura');
+ const status = el('span', '', 'ge-reader-status');
+ status.setAttribute('role', 'status');
+ const fonts = el('div', '', 'ge-font');
+ let size = Number(read(fontKey, 19));
+ if (!Number.isFinite(size)) size = 19;
+ size = Math.min(28, Math.max(16, size));
+ const fontLabel = el('span', '', 'visually-hidden');
+ fontLabel.setAttribute('aria-live', 'polite');
+ const apply = () => {
+   body.style.fontSize = size + 'px';
+   fontLabel.textContent = 'Tamanho da fonte em ' + size + ' pixels';
+ };
+ for (const [label,delta] of [['A−',-1],['A+',1]]) {
+   const control = button(label, () => {
+     size = Math.min(28, Math.max(16, size + delta));
+     apply();
+     write(fontKey, size);
+     update();
+   });
+   control.title = delta < 0 ? 'Diminuir fonte' : 'Aumentar fonte';
+   control.setAttribute('aria-label', control.title);
+   fonts.append(control);
+ }
+ fonts.append(fontLabel);
+ bar.append(fonts);
+ const byline = el('div', '', 'ge-byline');
+ const meta = document.querySelector('article .meta');
+ body.before(byline);
+ if (meta) byline.append(meta);
+ byline.append(bar, status);
+ apply();
  const progress=el('progress','','ge-progress');progress.max=100;progress.value=0;progress.setAttribute('aria-label','Progresso da leitura');document.body.append(progress);const update=()=>{const r=body.getBoundingClientRect();progress.value=Math.max(0,Math.min(100,100*(innerHeight-r.top)/Math.max(1,r.height)))};addEventListener('scroll',update,{passive:true});addEventListener('resize',update);update();
  const share=el('div','','ge-share');share.hidden=true;let excerpt='';const message=()=>`“${excerpt}”\n— Eliseu Batista da Silva, ${title}\n${location.origin}${path}`;share.append(button('Compartilhar trecho',async()=>{try{if(navigator.share)await navigator.share({text:message()});else await navigator.clipboard.writeText(message());status.textContent='Trecho compartilhado ou copiado.'}catch(e){if(e.name!=='AbortError')status.textContent='Não foi possível compartilhar.'}}),button('WhatsApp',()=>window.open('https://wa.me/?text='+encodeURIComponent(message()),'_blank','noopener,noreferrer')),button('Fechar',()=>{share.hidden=true}));document.body.append(share);
  document.addEventListener('selectionchange',()=>{const s=getSelection();if(s&&s.rangeCount&&body.contains(s.anchorNode)&&body.contains(s.focusNode)){const t=s.toString().trim();if(t.length>=8){excerpt=t.slice(0,1200);share.hidden=false;return}}if(!share.contains(document.activeElement))share.hidden=true});share.addEventListener('pointerdown',e=>e.preventDefault());
@@ -144,6 +176,7 @@
      if (bar && path) {
        for (const group of groups) {
          const control = button(group.label, () => change(path, group, false));
+         control.className = 'ge-save-action ge-' + group.type;
          actions.push([group.type, control]);
        }
        bar.prepend(...actions.map(([, control]) => control));
