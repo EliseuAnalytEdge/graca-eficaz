@@ -69,6 +69,7 @@ paths=[]
 # Static archive pages with crawlable links; home retains full catalog for filtering.
 nav=h.select_one('#archive-links')
 if nav: nav.decompose()
+for old in h.select('#ge-pages'): old.decompose()
 nav=B('<section id="archive-links" aria-labelledby="archive-title"><h2 id="archive-title">Explore o acervo</h2><p class="muted">Encontre estudos e reflexões sobre as Escrituras.</p><h3>Categorias</h3><div class="catalog-grid" id="archive-categories"></div><h3>Livros bíblicos</h3><div id="archive-books"></div></section>','html.parser').section; listing.insert_after(nav)
 
 def archive(path,title,items):
@@ -122,10 +123,24 @@ if set(book_groups)-used:
  heading=page.new_tag('h2'); heading.string='Outras referências'; section.append(heading); grid=page.new_tag('div',attrs={'class':'catalog-grid bible-grid'}); section.append(grid)
  for name in sorted(set(book_groups)-used): grid.append(tile(name,len(book_groups[name]),book_paths[name],biblical=True))
 dest.write_text(str(page),encoding='utf-8')
-if len(cards)>6:
+page_size=6
+listing['data-page-size']=str(page_size)
+if len(cards)>page_size:
  pages=h.new_tag('nav',attrs={'class':'archive-pages','aria-label':'Arquivo de publicações'})
- for i in range(0,len(cards),6):
-  path=f'publicacoes/pagina-{i//6+1}.html'; archive(path,f'Publicações — página {i//6+1}',cards[i:i+6]); a=h.new_tag('a',href=path); a.string=f'Página {i//6+1}'; pages.append(a)
+ for i in range(0,len(cards),page_size):
+  number=i//page_size+1
+  path=f'publicacoes/pagina-{number}.html'
+  archive(path,f'Publicações — página {number}',cards[i:i+page_size])
+  a=h.new_tag('a',href=path); a.string=f'Página {number}'; pages.append(a)
+ # Os links funcionam também sem JavaScript. A busca continua tendo o acervo inteiro.
+ pager=h.new_tag('nav', id='ge-pages', attrs={'aria-label':'Páginas de publicações'})
+ pager.append('Página')
+ for number, item in enumerate(pages.select('a'), 1):
+  link=h.new_tag('a',href='/'+item['href'],attrs={'aria-label':item.string})
+  link.string=str(number)
+  if number==1: link['aria-current']='page'
+  pager.append(link)
+ listing.insert_after(pager)
  # Link all static archive pages to one another.
  for path in [x for x in paths if x.startswith('publicacoes/')]:
   dest=root/path; page=B(dest.read_text(),'html.parser'); links=B(str(pages),'html.parser').nav

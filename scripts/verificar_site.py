@@ -29,7 +29,24 @@ for file in root.rglob('*.html'):
             errors.append(f'{file.relative_to(root)} contém um link de RSS ou um Instagram no menu.')
         if not signup and soup.select_one('#ge-newsletter'):
             errors.append(f'{file.relative_to(root)} contém um convite de inscrição sem provedor.')
+    if file == root/'index.html':
+        catalog = soup.select('#articles .article h3 a')
+        pages = soup.select('#ge-pages a')
+        expected = (len(catalog) + 5) // 6 if len(catalog) > 6 else 0
+        if len(pages) != expected or (pages and pages[0].get('aria-current') != 'page'):
+            errors.append('Confira a quantidade de páginas e a página inicial do acervo.')
+        for n, link in enumerate(pages, 1):
+            path = f'publicacoes/pagina-{n}.html'
+            if link.get_text(strip=True) != str(n) or link.get('href') != '/' + path:
+                errors.append(f'Link inválido para a página {n}.')
+            if (root/path).is_file():
+                page = BeautifulSoup((root/path).read_text(encoding='utf-8'), 'html.parser')
+                batch = [a['href'].lstrip('/') for a in page.select('.articles .article h3 a')]
+                if batch != [a['href'].lstrip('/') for a in catalog[6*(n-1):6*n]]:
+                    errors.append(f'As publicações de {path} diferem do acervo.')
     if file == root/'index.html' or soup.select_one('#article-body'):
+        if signup and [a.get('href') for a in soup.select('#ge-newsletter a')] != [signup]:
+            errors.append(f'{file.relative_to(root)} precisa de um só link de inscrição válido.')
         if not soup.select_one('head link[type="application/rss+xml"][href="/feed.xml"]'):
             errors.append(f'{file.relative_to(root)} sem descoberta automática do feed.')
     if soup.select_one('#article-body'):

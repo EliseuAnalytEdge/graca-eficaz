@@ -26,10 +26,15 @@ Verifique a propriedade do domínio em https://search.google.com/search-console 
 ### Publicação
 Envie o conteúdo do ZIP ao repositório, preservando a pasta `.github`. O workflow existente executará `scripts/publicar.py`, que chama `scripts/melhorar.py`. Não é necessário editar manualmente os HTMLs a cada artigo.
 
-## Newsletter e RSS
-O feed `https://gracaeficaz.com.br/feed.xml` contém título, resumo, data e link de cada publicação, sem reproduzir o artigo integral. É regenerado a cada publicação. Para ativar a newsletter, configure um provedor de RSS para e-mail que ofereça confirmação de inscrição, cancelamento e envio automático; verifique os limites e custos do plano. Configure o feed no provedor, escolha um modelo com título, resumo e botão **Ler publicação** apontando para o link de cada item. Evite disparar o acervo antigo na ativação. Copie o endereço HTTPS da página de inscrição do provedor para `assets/newsletter.json` no campo `signup_url`. O feed continua disponível em /feed.xml e nos metadados da página. O site só exibe a opção de inscrição quando há um endereço configurado. O site não coleta e-mails nem dispara mensagens por conta própria. Os inscritos ficam no provedor. Revise o aviso de privacidade e configure o remetente conforme as exigências do serviço. O botão de contato usa mailto; o endereço não aparece no texto visível, mas permanece acessível no código HTML. O workflow atualizado precisa ser enviado separadamente se o upload web omitir `.github`.
+## Avisos por e-mail
+
+O link **Inscrever-se** aparece na página inicial e no fim das publicações. Abre a [inscrição no follow.it](https://follow.it/graca-eficaz?leanpub). O leitor informa o e-mail e confirma a inscrição. O padrão é um resumo diário quando houver novidades. Nas opções de entrega é possível escolher e-mails individuais.
+
+A cada publicação, o site atualiza `https://gracaeficaz.com.br/feed.xml` com título, resumo, data e link de cada texto. O follow.it consulta esse arquivo periodicamente, gerencia as inscrições e permite o cancelamento. O serviço controla o formato dos e-mails e pode incluir anúncios no plano gratuito. O site não guarda endereços de leitores. A inscrição é independente da instalação do aplicativo.
+
+Para ocultar o convite, deixe `signup_url` vazio em `assets/newsletter.json`. Isso não cancela inscrições existentes. Para administrar o canal, confirme a propriedade do site no follow.it.
 
 ## Leitura e impressão
 Os links de e-mail e Instagram ficam na área de contato da página inicial. O rodapé mostra a autoria e permite consultar as condições em **Uso dos textos**. O PDF mantém a identificação, as notas bibliográficas e o endereço original. Para imprimir sem cabeçalhos extras do navegador, desative os cabeçalhos e rodapés na janela de impressão.
 
-A página inicial revela seis cartões por vez e mantém a pesquisa sobre todo o acervo. As recomendações priorizam a sequência do livro e mostram até duas outras leituras sem repetir links. O gerador atualiza esses elementos ao publicar novos textos.
+A página inicial mostra até seis publicações por página. A pesquisa e os filtros consideram o acervo inteiro e voltam à primeira página quando mudam. Sem JavaScript, os números abrem as páginas estáticas do acervo. As recomendações priorizam a sequência do livro e mostram até duas outras leituras sem repetir links. O gerador atualiza esses elementos ao publicar novos textos.

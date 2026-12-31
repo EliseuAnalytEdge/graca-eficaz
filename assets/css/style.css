@@ -127,7 +127,7 @@ h3 { font-size: 24px; }
   :root { color-scheme: light !important; }
   .site-header, .site-footer, .skip, .actions, .backlink, #status, .related,
   .ge-newsletter, .ge-series, .ge-reader-tools, .ge-reader-status, .ge-progress,
-  .ge-share, .ge-ref-tip, .show-more, .ge-saved-dialog { display: none !important; }
+  .ge-share, .ge-ref-tip, #ge-pages, .ge-saved-dialog { display: none !important; }
   .printlogo { display: block; margin-bottom: 20px; }
   .print-credit { display: block; break-inside: avoid; page-break-inside: avoid; }
   .print-credit .source { overflow-wrap: anywhere; }
@@ -309,18 +309,37 @@ a.catalog-tile:hover { border-color:var(--blue); }
   background: var(--hover);
   color: var(--blue);
 }
-.show-more {
-  display: block;
-  margin: 26px auto 0;
-  min-height: 44px;
-  color: var(--blue);
-  background: transparent;
-  border-color: var(--rule);
-  padding-inline: 20px;
+/* Antes da busca iniciar, os demais textos ficam nas páginas estáticas. */
+#articles[data-page-size="6"] > article:nth-of-type(n+7) { display: none; }
+#ge-pages {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 26px;
+  color: var(--muted);
   font-size: 15px;
-  font-weight: 600;
 }
-.show-more:hover { border-color: var(--blue); }
+#ge-pages a {
+  display: inline-grid;
+  place-items: center;
+  min-width: 44px;
+  min-height: 44px;
+  padding-inline: 8px;
+  border: 1px solid var(--rule);
+  border-radius: 6px;
+  font-weight: 600;
+  text-decoration: none;
+  font-variant-numeric: tabular-nums;
+}
+#ge-pages a:first-of-type { margin-left: 6px; }
+#ge-pages a:hover { background: var(--hover); border-color: var(--blue); }
+#ge-pages a[aria-current] { background: var(--blue); color: var(--bg); border-color: var(--blue); }
+@media (max-width: 510px) {
+  #ge-pages { max-width: 320px; margin-inline: auto; gap: 6px 3px; }
+  #ge-pages a:first-of-type { margin-left: 3px; }
+}
 #contato, .contact-links { display: flex; align-items: center; flex-wrap: wrap; }
 #contato { justify-content: space-between; gap: 24px 36px; padding-block: clamp(32px, 4vw, 48px); }
 #contato h2 { margin-bottom: 8px; font-size: clamp(28px, 3vw, 34px); }
@@ -328,8 +347,30 @@ a.catalog-tile:hover { border-color:var(--blue); }
 .contact-links { gap: 12px 22px; font-size: 15px; }
 .contact-links a { display: inline-flex; align-items: center; min-height: 44px; gap: 10px; }
 .contact-links .btn:hover { background: #1c4090; }
-.ge-newsletter { margin-block: 28px; border-top: 1px solid var(--rule); padding-block: 24px 0; }
-.ge-newsletter h2 { font-size: 26px; margin: 0; }
+.ge-newsletter {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 14px 24px;
+  border-top: 1px solid var(--rule);
+  margin-top: 28px;
+  padding-top: 24px;
+}
+.ge-newsletter h2 { font-size: clamp(22px, 3vw, 25px); text-wrap: balance; margin: 0; }
+.ge-newsletter p { margin: 6px 0 0; font-size: 14px; color: var(--muted); }
+.ge-newsletter a {
+  display: inline-flex;
+  align-items: center;
+  border: 1px solid var(--blue);
+  border-radius: 6px;
+  min-height: 44px;
+  padding: 8px 18px;
+  font-size: 15px;
+  font-weight: 600;
+  text-decoration: none;
+}
+.ge-newsletter a:hover { background: var(--hover); }
 .site-footer {
   color: var(--muted);
   background: var(--bg);

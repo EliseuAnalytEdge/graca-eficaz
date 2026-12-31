@@ -43,59 +43,95 @@ if (list) {
     const value = card.dataset.date;
     return /^\d{4}-\d{2}-\d{2}$/.test(value) && Number.isFinite(Date.parse(value)) ? value : '';
   }
-  // Os arquivos numerados continuam disponíveis para indexação. A página
-  // inicial revela os demais resultados sem trocar os textos que já aparecem.
-  const batch = 6;
-  let limit = batch;
-  const more = document.createElement('button');
-  more.type = 'button';
-  more.className = 'show-more';
-  more.textContent = 'Ver mais publicações';
-  more.setAttribute('aria-controls', 'articles');
-  more.addEventListener('click', () => {
-    const previous = limit;
-    limit += batch;
-    render(false);
-    const next = list.querySelectorAll('.article:not([hidden]) h3 a')[previous];
-    if (next) next.focus({ preventScroll: true });
-  });
-  list.after(more);
-  function render(reset = true) {
-    if (reset) limit = batch;
+  const pageSize = Number(list.dataset.pageSize) || 6;
+  const pager = document.getElementById('ge-pages');
+  const count = document.getElementById('count');
+  const empty = document.getElementById('empty');
+  list.after(empty);
+
+  function pageFromUrl() {
+    const n = Number(new URL(location.href).searchParams.get('pagina'));
+    return Number.isSafeInteger(n) && n > 0 ? n : 1;
+  }
+  function pageUrl(n) {
+    const url = new URL(location.href);
+    if (n === 1) url.searchParams.delete('pagina');
+    else url.searchParams.set('pagina', n);
+    return url;
+  }
+  function pagination(page, pages) {
+    if (!pager) return;
+    pager.hidden = pages <= 1;
+    pager.replaceChildren('Página');
+    if (pager.hidden) return;
+    // Em acervos maiores, mantenha a primeira, a última e as vizinhas à vista.
+    const start = Math.max(2, Math.min(page - 1, pages - 3));
+    for (let n = 1; n <= pages; n++) {
+      if (pages > 7 && n !== 1 && n !== pages && (n < start || n > start + 2)) {
+        if (n === start - 1 || n === start + 3) pager.append('…');
+        continue;
+      }
+      const link = document.createElement('a');
+      const url = pageUrl(n);
+      url.hash = 'publicacoes';
+      link.href = url.href;
+      link.textContent = String(n);
+      link.setAttribute('aria-label', 'Página ' + n);
+      link.setAttribute('aria-controls', 'articles');
+      if (n === page) link.setAttribute('aria-current', 'page');
+      link.addEventListener('click', event => {
+        if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+        event.preventDefault();
+        if (n !== page) {
+          history.pushState(null, '', url);
+          render(n);
+        }
+        list.querySelector('h3 a')?.focus({preventScroll: true});
+        count.scrollIntoView({block: 'start', behavior: 'instant'});
+      });
+      pager.append(link);
+    }
+  }
+  function render(requested = 1) {
     const query = normalize(search.value);
     const category = filter.value;
-    const ordered = cards.slice().sort((a, b) => {
+    const matches = (field, value) => !value || field.split('|').some(item => item.trim() === value);
+    const ordered = cards.filter(card =>
+      matches(card.dataset.book, book.value) && matches(card.dataset.category, category) &&
+      normalize(card.textContent + ' ' + (card.dataset.themes || '')).includes(query)
+    ).sort((a, b) => {
       const x = dateOf(a), y = dateOf(b);
       if (!x && y) return 1;
       if (x && !y) return -1;
       if (sort.value === 'az') return a.querySelector('h3').textContent.localeCompare(b.querySelector('h3').textContent, 'pt-BR');
       return sort.value === 'old' ? x.localeCompare(y) : y.localeCompare(x);
     });
-    let count = 0;
-    for (const card of ordered) {
-      const visible = (!book.value || card.dataset.book.split("|").map(value => value.trim()).includes(book.value)) && (!category || card.dataset.category.split("|").map(value => value.trim()).includes(category)) && normalize(card.textContent + " " + (card.dataset.themes || "")).includes(query);
-      if (visible) count += 1;
-      card.hidden = !visible || count > limit;
-      list.append(card);
-    }
-    more.hidden = count <= limit;
+    const total = ordered.length;
+    const pages = Math.ceil(total / pageSize);
+    const page = Math.min(requested, pages || 1);
+    const offset = (page - 1) * pageSize;
+    list.replaceChildren(...ordered.slice(offset, offset + pageSize));
+    pagination(page, pages);
     buttons.forEach(button => button.setAttribute('aria-pressed', String(button.dataset.filter === category)));
-    document.getElementById('count').textContent = `${count} ${count === 1 ? 'resultado' : 'resultados'}`;
-    document.getElementById('empty').hidden = count !== 0;
+    count.textContent = `${total} ${total === 1 ? 'resultado' : 'resultados'}` +
+      (pages > 1 ? ` · Página ${page} de ${pages}` : '');
+    empty.hidden = total !== 0;
+  }
+  function resetPage() {
+    if (pageFromUrl() !== 1) history.replaceState(null, '', pageUrl(1));
+    render();
   }
   for (const button of buttons) {
     button.addEventListener('click', () => {
       filter.value = filter.value === button.dataset.filter ? '' : button.dataset.filter;
-      render();
+      resetPage();
     });
   }
-  search.addEventListener('input', render);
-  filter.addEventListener('change', render);
-  sort.addEventListener('change', render);
-  book.addEventListener('change', render);
-  
+  search.addEventListener('input', resetPage);
+  for (const field of [filter, sort, book]) field.addEventListener('change', resetPage);
+  window.addEventListener('popstate', () => render(pageFromUrl()));
   document.querySelector('.tools').hidden = false;
-  render();
+  render(pageFromUrl());
 }
 
 // Datas em português, sem deslocamento de fuso horário.

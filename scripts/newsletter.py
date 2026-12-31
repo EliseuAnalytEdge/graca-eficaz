@@ -27,13 +27,20 @@ def newsletter(root, base, cards):
         s.head.append(s.new_tag('link',id='ge-rss',rel='alternate',type='application/rss+xml',title='Graça Eficaz — RSS',href='/feed.xml'))
         # O XML continua disponível para leitores de feeds, sem link no conteúdo.
         if signup:
-            section = B('<section id="ge-newsletter" class="ge-newsletter" aria-labelledby="ge-newsletter-title"><h2 id="ge-newsletter-title">Receba novas publicações</h2><p>Receba gratuitamente por e-mail as novas exposições bíblicas e reflexões do Graça Eficaz.</p></section>', 'html.parser').section
-            link = s.new_tag('a', href=signup, attrs={'class': 'btn'})
-            link.string = 'Inscrever-se por e-mail'
+            section = B(
+                '<section id="ge-newsletter" class="ge-newsletter" aria-labelledby="ge-newsletter-title">'
+                '<div><h2 id="ge-newsletter-title">Receba os próximos textos por e-mail</h2>'
+                '<p></p></div></section>', 'html.parser'
+            ).section
+            section.p.string = ('Inscrição gratuita pelo follow.it. Cancele quando quiser.'
+                                if urlsplit(signup).hostname == 'follow.it'
+                                else 'Inscreva-se para receber as novidades do Graça Eficaz.')
+            link = s.new_tag('a', href=signup, rel='noopener noreferrer', target='_blank',
+                             attrs={'aria-label': 'Inscrever-se por e-mail (abre em nova aba)'})
+            link.string = 'Inscrever-se'
             section.append(link)
             if f == root / 'index.html':
-                section['class'].extend(['wrap', 'section'])
-                s.select_one('#contato').insert_before(section)
+                s.select_one('#publicacoes').append(section)
             else:
                 s.main.append(section)
         f.write_text(str(s), encoding='utf-8')
