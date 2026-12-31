@@ -118,6 +118,13 @@ for (const link of document.querySelectorAll('a[href^="#"]')) {
   });
 }
 
+const terms = document.querySelector('.site-footer details');
+if (terms) {
+  terms.addEventListener('toggle', () => {
+    if (terms.open) terms.scrollIntoView({ block: 'nearest' });
+  });
+}
+
 // Ações da página de leitura. Links locais não são compartilháveis.
 const body = document.getElementById('article-body');
 if (body) {

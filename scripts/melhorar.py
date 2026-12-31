@@ -5,9 +5,17 @@ from hashlib import sha256
 from bs4 import BeautifulSoup as B
 
 
-def header_and_footer(s, terms):
+def header_and_footer(s, terms, home):
     for link in s.select('.site-header a[href*="instagram.com"]'):
         link.decompose()
+    # Na página inicial as âncoras não devem recarregar a página nem perder filtros.
+    for link in s.select('.site-header a[href], .backlink[href], main > section > a[href]'):
+        destination, _, anchor = link['href'].partition('#')
+        if destination in ('', 'index.html', '/index.html', '../index.html', '/'):
+            if anchor in ('publicacoes', 'contato', 'sobre'):
+                link['href'] = ('#' if home else '/#') + anchor
+            elif not anchor:
+                link['href'] = '/'
     theme = s.select_one('#theme')
     theme.clear()
     theme['aria-label'] = 'Tema escuro'
@@ -178,7 +186,7 @@ def enhance(root, base, cards, books_of, cats_of, passage, score):
             for old in s.select('section#salvos'):
                 old.decompose()
             contact(s)
-        header_and_footer(s, terms)
+        header_and_footer(s, terms, f == root / 'index.html')
 
         for link in s.select('link[rel="stylesheet"]'):
             if link.get('href', '').split('?')[0].endswith('assets/css/style.css'):
